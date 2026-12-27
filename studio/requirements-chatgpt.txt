@@ -1,0 +1,2 @@
+# Only required for official Sign in with ChatGPT (API-key and offline editor work without it).
+PyJWT[crypto]>=2.13,<3

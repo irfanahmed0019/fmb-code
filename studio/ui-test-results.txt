@@ -1,0 +1,3 @@
+PASS: editor logic checks, output reveal, optional status, prompt reset (mock DOM + API; not browser integration)
+PASS: enhanced workbench mock DOM: tabs and close, retained source, exact native diagnostic fix, stale-fix invalidation, no runtime-output fix, explicit API call and key clearing.
+PASS: 74 unique HTML IDs, 63 literal JavaScript IDs, 18 menu actions, 4 panel targets; all script/style/icon assets local.
