@@ -69,7 +69,7 @@ class StudioTests(unittest.TestCase):
         text,status=studio.classify_result("fmb: version `GLIBC_2.39' not found",127,"run","demo.c",False)
         self.assertEqual(status,"Incompatible engine");self.assertIn("--engine PATH",text)
     def test_glibc_warning_does_not_override_exit_or_signal(self):
-        warning="ld: warning: GLIBC_2.39 not found (using alternative linker)"
+        warning="/tmp/studio43/windows-studio/engine/fmb: /lib/x86_64-linux-gnu/libc.so.6: weak version 'GLIBC_2.39' not found (required by /tmp/studio43/windows-studio/engine/fmb)"
         text,status=studio.classify_result(warning+"\n42",0,"run","demo.c",False)
         self.assertEqual(status,"Passed");self.assertEqual(text,warning+"\n42")
         text,status=studio.classify_result(warning,1,"run","demo.c",False)
@@ -78,9 +78,22 @@ class StudioTests(unittest.TestCase):
         self.assertEqual(status,"Signal SIGSEGV");self.assertNotIn("incompatible Linux FMB binary",text)
         text,status=studio.classify_result(warning,127,"run","demo.cpp",False)
         self.assertEqual(status,"Exit 127");self.assertEqual(text,warning)
+    def test_strong_and_weak_loader_lines_together(self):
+        weak="/tmp/studio43/windows-studio/engine/fmb: /lib/x86_64-linux-gnu/libc.so.6: weak version 'GLIBC_2.39' not found (required by /tmp/studio43/windows-studio/engine/fmb)"
+        strong=weak.replace("weak version","version")
+        text,status=studio.classify_result(weak+"\n"+strong,1,"run","demo.c",False)
+        self.assertEqual(status,"Incompatible engine")
+        text,status=studio.classify_result(weak,1,"run","demo.c",False)
+        self.assertEqual(status,"Exit 1");self.assertEqual(text,weak)
+        text,status=studio.classify_result(strong,0,"run","demo.c",False)
+        self.assertEqual(status,"Passed");self.assertEqual(text,strong)
+        signaled="  Message : Program terminated by signal\n  Explanation : The operating system reported SIGSEGV (signal 11)."
+        text,status=studio.classify_result(strong+"\n"+signaled,139,"run","demo.cpp",False)
+        self.assertEqual(status,"Signal SIGSEGV")
     def test_actual_loader_startup_failures(self):
         for diagnostic,code in (
             ("/tmp/fmb: /lib/x86_64-linux-gnu/libc.so.6: version `GLIBC_2.39' not found (required by /tmp/fmb)",127),
+            ("/tmp/studio43/windows-studio/engine/fmb: /lib/x86_64-linux-gnu/libc.so.6: version 'GLIBC_2.39' not found (required by /tmp/studio43/windows-studio/engine/fmb)",1),
             ("timeout: failed to run command './fmb': Exec format error",126),
             ("timeout: failed to run command './fmb': No such file or directory",127),
             ("bash: ./fmb: cannot execute: required file not found",127),
