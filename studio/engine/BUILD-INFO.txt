@@ -1,0 +1,3 @@
+FMB 0.9.0 diagnostic patch
+Source revision: d4e23fdb271c9b6c175e6ca88db561c5c3d156c3
+de5642ebc73f6e194f5b6a73f91e5b0daec72e23f87a62d1a3bdeb6e7ab5cebe  /tmp/fmb041/windows-studio/engine/fmb

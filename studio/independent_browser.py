@@ -1,4 +1,4 @@
-"""Independent real Playwright test for Studio 0.4. No paid AI calls.
+"""Independent real Playwright test for Studio 0.4.1. No paid AI calls.
 Usage: python independent_browser.py --root /path/to/windows-studio
        [--chromium /usr/bin/chromium] [--screenshots ./qa-screenshots]
 Install playwright and a Chromium browser first if unavailable.
@@ -286,6 +286,7 @@ def main():
                 con.getresponse.return_value=provider
                 with patch("ai_api.http.client.HTTPSConnection",return_value=con) as ctor:
                     click("#ai");expect(loc("#aidialog")).to_be_visible()
+                    click("#mode-api");expect(loc("#api-pane")).to_be_visible()
                     expect(loc("#prompt")).to_have_value(re.compile("qa.c"))
                     assert ctor.call_count==0
                     expect(loc("#api-key")).to_have_attribute("type","password")
@@ -331,6 +332,7 @@ def main():
                 siwc.clear();siwc.update(state="disconnected",connected=False,models=[],accounts=[])
                 siwc_calls.clear()
                 click("#ai");expect(loc("#aidialog")).to_be_visible()
+                click("#mode-chatgpt");expect(loc("#plan-pane")).to_be_visible()
                 expect(loc("#chatgpt-status")).to_contain_text("Not connected")
                 expect(loc("#chatgpt-send")).to_be_disabled()
                 assert not any(ep=="ask" for ep,_ in siwc_calls)
@@ -369,6 +371,220 @@ def main():
                 page.screenshot(path=str(args.screenshots/"studio-mobile.png"))
                 page.set_viewport_size({"width":1280,"height":800})
             test("mobile drawer",mobile)
+            def assistant_error_modes():
+                click("#ai");expect(loc("#aidialog")).to_be_visible()
+                for width,height in [(1280,800),(1366,620)]:
+                    page.set_viewport_size({"width":width,"height":height})
+                    loc("#aidialog").evaluate("e=>e.scrollTop=0")
+                    for selector,name in (("#mode-chatgpt","ChatGPT Plan"),("#mode-api","API Key")):
+                        node=loc(selector);expect(node).to_have_accessible_name(name)
+                        assert node.evaluate("""e=>{
+                          const b=e.getBoundingClientRect(),d=e.closest('dialog').getBoundingClientRect();
+                          return b.left>=d.left&&b.right<=d.right&&b.top>=d.top&&b.bottom<=d.bottom&&
+                            e.contains(document.elementFromPoint(b.left+b.width/2,b.top+b.height/2))
+                        }"""),(selector,width,height,"mode tab clipped")
+                    click("#mode-chatgpt")
+                    expect(loc("#plan-pane")).to_be_visible();expect(loc("#api-pane")).not_to_be_visible()
+                    expect(loc("#mode-chatgpt")).to_have_attribute("aria-selected","true")
+                    page.screenshot(path=str(args.screenshots/f"studio-assistant-plan-{width}x{height}.png"))
+                    click("#mode-api")
+                    expect(loc("#api-pane")).to_be_visible();expect(loc("#plan-pane")).not_to_be_visible()
+                    expect(loc("#mode-api")).to_have_attribute("aria-selected","true")
+                    page.screenshot(path=str(args.screenshots/f"studio-assistant-api-{width}x{height}.png"))
+                loc("#api-key").fill(KEY);loc("#api-model").fill("gpt-4.1-mini");loc("#prompt").fill("QA error prompt")
+                # Actual HTTP route with mocked provider auth rejection; no paid call.
+                connection=Mock();connection.sock=None;connection.getresponse.return_value=Mock(status=401)
+                with patch("ai_api.http.client.HTTPSConnection",return_value=connection) as ctor:
+                    with page.expect_response(lambda r:"/api/ask" in r.url) as ev:click("#send-ai")
+                    assert ev.value.status==502,ev.value.status
+                    expect(loc("#ai-answer")).to_contain_text(re.compile("API request failed.*credentials|API request failed.*permissions",re.I))
+                    expect(loc("#send-ai")).to_be_enabled()
+                    assert ctor.call_count==1
+                    assert KEY not in loc("#ai-answer").inner_text()
+                # JSON gateway failure and HTML/non-JSON 502 must remain visible.
+                url=server.origin+"/api/ask"
+                for status,body,mime in [(503,json.dumps({"error":"Service unavailable; please retry."}),"application/json"),
+                                         (502,"<html>Bad gateway</html>","text/html")]:
+                    def gateway(route):
+                        route.fulfill(status=status,body=body,content_type=mime)
+                    page.route(url,gateway)
+                    try:
+                        with page.expect_response(lambda r:"/api/ask" in r.url) as ev:click("#send-ai")
+                        assert ev.value.status==status
+                        expect(loc("#send-ai")).to_be_enabled()
+                        expect(loc("#ai-answer")).to_be_visible()
+                        text=loc("#ai-answer").inner_text()
+                        assert re.search(r"API request failed",text,re.I),text
+                        assert re.search(r"503|unavailable|retry",text,re.I) if status==503 else re.search(r"502|gateway|non.JSON|unexpected|invalid|server",text,re.I),text
+                        assert KEY not in text and "<html>" not in text,text
+                        # The app scrolls the dialog to show the error; test actual
+                        # hit-test rather than DOM visibility alone.
+                        assert loc("#ai-answer").evaluate("""e=>{
+                          const b=e.getBoundingClientRect(),d=e.closest('dialog').getBoundingClientRect();
+                          return b.top>=d.top-1&&b.bottom<=d.bottom+1&&e.contains(document.elementFromPoint(b.left+b.width/2,b.top+b.height/2))
+                        }"""),(status,"error clipped")
+                        page.screenshot(path=str(args.screenshots/f"studio-assistant-error-{status}.png"))
+                    finally:page.unroute(url,gateway)
+                click("#close-ai")
+                page.set_viewport_size({"width":1280,"height":800})
+            test("compact assistant mode tabs and visible 401 provider / 503 JSON / 502 HTML errors",assistant_error_modes)
+            THEME_KEY="fmb-studio-theme"
+            themes=("professional","neon")
+            def set_theme(name):
+                # Select through the actual settings UI rather than modifying classes.
+                click("#settings")
+                expect(loc("#theme-select")).to_be_visible()
+                loc("#theme-select").select_option(name)
+                expect(loc("html")).to_have_attribute("data-theme",name)
+                assert page.evaluate("(key)=>localStorage.getItem(key)",THEME_KEY)==name
+            def persisted_theme():
+                page.evaluate("()=>{localStorage.clear();sessionStorage.clear()}")
+                page.reload()
+                expect(loc("html")).to_have_attribute("data-theme","professional")
+                expect(loc("#theme-select")).to_have_value("professional")
+                set_theme("neon")
+                # Neither user source nor the preview/account/key may be persisted.
+                load("qa_private.c",GOOD+"// transient private fixture\n")
+                click("#ai")
+                expect(loc("#aidialog")).to_be_visible()
+                click("#mode-api")
+                loc("#prompt").fill("qa transient prompt marker")
+                loc("#api-key").fill(KEY)
+                click("#close-ai")
+                stores=page.evaluate("()=>[Object.fromEntries(Object.entries(localStorage)),Object.fromEntries(Object.entries(sessionStorage))]")
+                assert stores==[{THEME_KEY:"neon"},{}],stores
+                page.reload()
+                expect(loc("html")).to_have_attribute("data-theme","neon")
+                expect(loc("#theme-select")).to_have_value("neon")
+                expect(loc("#code")).not_to_have_value(re.compile("transient private fixture"))
+                click("#ai");expect(loc("#aidialog")).to_be_visible()
+                click("#mode-api");expect(loc("#api-key")).to_have_value("")
+                expect(loc("#prompt")).not_to_have_value(re.compile("qa transient prompt marker"))
+                click("#close-ai")
+                set_theme("professional")
+                page.reload()
+                expect(loc("html")).to_have_attribute("data-theme","professional")
+                expect(loc("#theme-select")).to_have_value("professional")
+                # A corrupt preference must never become a data-theme.
+                page.evaluate("(key)=>localStorage.setItem(key,'<invalid-theme>')",THEME_KEY)
+                page.reload()
+                expect(loc("html")).to_have_attribute("data-theme","professional")
+                expect(loc("#theme-select")).to_have_value("professional")
+                # Inject an option only as a test of the application allowlist; the
+                # public selector never offers this value. Handler must normalize it.
+                page.evaluate("""()=>{const s=document.querySelector('#theme-select');
+                  const o=document.createElement('option');o.value='invalid-test';o.textContent='Invalid fixture';s.append(o);
+                  s.value=o.value;s.dispatchEvent(new Event('change',{bubbles:true}));o.remove()}""")
+                expect(loc("html")).to_have_attribute("data-theme","professional")
+                assert page.evaluate("(key)=>localStorage.getItem(key)",THEME_KEY)=="professional"
+                assert page.evaluate("()=>Object.keys(localStorage)") == [THEME_KEY]
+            test("theme preference allowlist, reload persistence, and no code/key persistence",persisted_theme)
+
+            # WCAG relative luminance against the computed background beneath each
+            # label. Alpha backgrounds and Chromium RGB gradient stop colors are
+            # composited through ancestors; report the lowest measured candidate.
+            # This is a targeted check, not a full WCAG or pixel-level visual audit.
+            contrast_js=r"""(node)=>{
+              const rgb=s=>{
+                if(s==='transparent') return [0,0,0,0];
+                if(!/^rgba?\(/i.test(s)) return null;
+                const a=s.match(/[\d.]+/g)?.map(Number);
+                return a?.length===3?[...a,1]:a?.length===4?a:null;
+              };
+              const over=(f,b)=>[...f.slice(0,3).map((v,i)=>v*f[3]+b[i]*(1-f[3])),1];
+              const lum=c=>c.slice(0,3).map(v=>v/255).map(v=>v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4)).reduce((sum,v,i)=>sum+v*[0.2126,0.7152,0.0722][i],0);
+              const ratio=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+0.05)/(Math.min(x,y)+0.05)};
+              const chain=[]; for(let el=node;el;el=el.parentElement)chain.unshift(el);
+              let backgrounds=[[255,255,255,1]],unsupported=[];
+              for(const el of chain){
+                const style=getComputedStyle(el),base=rgb(style.backgroundColor);
+                if(!base){unsupported.push(style.backgroundColor);continue;}
+                backgrounds=backgrounds.map(b=>over(base,b));
+                const image=style.backgroundImage;
+                if(image!=='none'){
+                  if(image.includes('gradient(')){
+                    const stops=[...image.matchAll(/rgba?\([^)]*\)/g)].map(m=>rgb(m[0])).filter(Boolean);
+                    if(!stops.length)unsupported.push(image);
+                    else backgrounds=[...backgrounds,...backgrounds.flatMap(b=>stops.map(c=>over(c,b)))];
+                  }else unsupported.push(image);
+                }
+              }
+              const fg=rgb(getComputedStyle(node).color);
+              if(!fg)return {ratio:null,unsupported:[...unsupported,'foreground']};
+              return {ratio:Math.min(...backgrounds.map(b=>ratio(over(fg,b),b))),
+                fg:getComputedStyle(node).color,bg:backgrounds[0].slice(0,3).map(Math.round),unsupported};
+            }"""
+            def contrast(selector,minimum=4.5):
+                node=loc(selector).first
+                expect(node).to_be_visible()
+                result=node.evaluate(contrast_js)
+                assert result["ratio"] is not None and not result["unsupported"],(selector,result)
+                print(f"  contrast {selector}: {result['ratio']:.2f}:1 (min {minimum}:1)",flush=True)
+                assert result["ratio"]>=minimum,(selector,result["ratio"],result)
+            def geometry(width,height):
+                page.set_viewport_size({"width":width,"height":height})
+                page.evaluate("()=>{window.scrollTo(0,0);document.querySelector('#configuration').scrollTop=0;const scroll=document.querySelector('.sidebar-scroll');if(scroll)scroll.scrollTop=0}")
+                for selector in ("header","#run","#check","#code","#output","footer","#ai","#ai-sidebar"):
+                    el=loc(selector);expect(el).to_be_visible()
+                    b=el.bounding_box()
+                    assert b is not None and b["x"]>=-1 and b["y"]>=-1 and b["x"]+b["width"]<=width+1 and b["y"]+b["height"]<=height+1,(selector,width,height,b)
+                # A browser locator can be "visible" even if a scroll container clips
+                # it. Check the secondary assistant button against its scrollport and
+                # actual hit-test center, not merely the document dimensions.
+                assert loc("#ai-sidebar").evaluate("""e=>{
+                    const b=e.getBoundingClientRect(),p=document.querySelector('#configuration').getBoundingClientRect();
+                    return b.top>=p.top-1&&b.bottom<=p.bottom+1&&
+                        e.contains(document.elementFromPoint(b.left+b.width/2,b.top+b.height/2))
+                }"""),("Ask ChatGPT clipped or covered",width,height)
+                expect(loc("#ai-sidebar")).to_contain_text("Ask ChatGPT")
+                expect(loc("#ai-sidebar")).to_have_accessible_name(re.compile("Ask ChatGPT"))
+                # Regression for explorer's helper text overlapping the filename
+                # label at short height: its rect must remain inside its own section.
+                assert page.evaluate("""()=>{
+                    const note=document.querySelector('#explorer-panel .sidebar-note').getBoundingClientRect();
+                    const explorer=document.querySelector('#explorer-panel').getBoundingClientRect();
+                    const fileLabel=document.querySelector('.file-settings label').getBoundingClientRect();
+                    return note.bottom<=explorer.bottom+1&&note.bottom<=fileLabel.top+1
+                }"""),("explorer note overlaps active filename",width,height)
+                assert page.evaluate("document.documentElement.scrollHeight <= innerHeight+1 && document.documentElement.scrollWidth <= innerWidth+1"),(width,height)
+            theme_palettes={}
+            def themed_editor(name):
+                set_theme(name)
+                # Real compiler failure + validated exact correction, no mocked diagnostic.
+                load("qa_theme.c",TYPO)
+                result=execute("check",success=False)
+                assert "Unknown name 'totla'" in result["output"],result
+                panel("problems")
+                expect(loc("#apply-fix")).to_be_visible()
+                expect(loc("#problem-message")).to_contain_text("totla")
+                for selector in ("#problem-message","#result","#apply-fix",".kw"):
+                    contrast(selector)
+                page.screenshot(path=str(args.screenshots/f"studio-{name}-problem.png"))
+                click("#apply-fix")
+                expect(loc("#code")).to_have_value(TYPO.replace("totla","total"))
+                result=execute()
+                assert "Total: 20" in result["output"],result
+                panel("output")
+                for selector in ("#run","#check","#ai-sidebar",".file-settings label","#explorer-panel .sidebar-note",".file-row.active",".kw","#result"):
+                    contrast(selector)
+                theme_palettes[name]=page.evaluate("""()=>[
+                    getComputedStyle(document.querySelector('#run')).backgroundColor,
+                    getComputedStyle(document.querySelector('.editor')).backgroundColor,
+                    getComputedStyle(document.querySelector('#ai-sidebar')).color
+                ]""")
+                for width,height in [(1280,800),(1366,620)]:
+                    geometry(width,height)
+                    page.screenshot(path=str(args.screenshots/f"studio-{name}-{width}x{height}-run.png"))
+                # Ensure the visible labelled CTA opens the same assistant flow.
+                click("#ai-sidebar")
+                expect(loc("#aidialog")).to_be_visible()
+                expect(loc("#prompt")).to_have_value(re.compile("qa_theme.c"))
+                click("#close-ai")
+                page.set_viewport_size({"width":1280,"height":800})
+                if name=="neon" and "professional" in theme_palettes:
+                    assert theme_palettes["neon"]!=theme_palettes["professional"],theme_palettes
+            for theme in themes:
+                test(f"{theme} theme: real diagnostic/run, contrast, labelled assistant and two layouts",lambda t=theme:themed_editor(t))
             def hygiene():
                 assert not errors,errors
                 assert not unexpected_http,unexpected_http

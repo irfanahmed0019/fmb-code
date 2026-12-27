@@ -15,7 +15,18 @@ function cursor(){const before=code.value.slice(0,code.selectionStart).split("\n
 function scroll(){$("highlight").scrollTop=code.scrollTop;$("highlight").scrollLeft=code.scrollLeft;$("lines").scrollTop=code.scrollTop;}
 function fresh(){if(dirty&&!confirm("Replace the current unsaved code?"))return false;const [name,s]=samples[lang.value];$("filename").value=name;code.value=s;dirty=false;lastOutput="";syncGcc();highlight();return true}
 function setBusy(b){running=b;for(const id of ["run","check","tokens","doctor","new","open","lang","safe","gcc","filename","distro"])$(id).disabled=b;$("stop").disabled=!b;syncGcc();}
-async function api(path,payload={}){let r=await fetch(path,{method:"POST",headers:{"Content-Type":"application/json","X-Studio-Token":token},body:JSON.stringify(payload)});const data=await r.json();if(!r.ok)throw Error(data.error||"Request failed");return data;}
+async function api(path,payload={}){
+ const assistant=path==="/api/ask"||path==="/api/chatgpt/ask";
+ const controller=assistant&&typeof AbortController!=="undefined"?new AbortController():null;
+ const timeout=controller?setTimeout(()=>controller.abort(),85000):null;
+ try{
+  let r=await fetch(path,{method:"POST",headers:{"Content-Type":"application/json","X-Studio-Token":token},body:JSON.stringify(payload),...(controller?{signal:controller.signal}:{})});
+  let data;try{data=await r.json();}catch(e){throw Error("Studio request failed (HTTP "+(r.status||"unknown")+") — invalid response. Retry or check the local Studio server.");}
+  if(!r.ok)throw Error(typeof data?.error==="string"?data.error:"Studio request failed (HTTP "+(r.status||"unknown")+").");
+  return data;
+ }catch(e){if(e.name==="AbortError")throw Error("The assistant request timed out. Try again.");if(e instanceof TypeError)throw Error("Could not reach the Studio server. Check the connection and try again.");throw e;}
+ finally{if(timeout!==null)clearTimeout(timeout);}
+}
 function revealOutput(){if($("show-settings"))$("show-settings").checked=false;output.scrollTop=0;output.scrollIntoView?.({block:"nearest",behavior:"auto"});}
 async function execute(mode){if(running)return;if(!validFilename($("filename").value)){resultStatus("Invalid file name","error");output.textContent="Use a supported extension and avoid reserved Windows device names.";revealOutput();return;}setBusy(true);resultStatus("Running…");output.textContent="Starting local FMB engine…";revealOutput();try{const r=await api("/api/run",{mode,filename:$("filename").value,code:code.value,stdin:$("stdin").value,safe:$("safe").checked,gcc:mode!=="tokens"&&mode!=="doctor"&&$("gcc").checked,distro:$("distro").value});lastOutput=r.output;output.textContent=(r.output||"(No output)")+"\n\n[Exit "+r.exit+" · "+r.elapsed+"s]";resultStatus(r.status||(r.exit===0?"Passed":r.stopped?"Stopped":"Exit "+r.exit),r.stopped?"neutral":r.status==="Optional tools missing"?"warn":r.exit===0?"success":"error");}catch(e){lastOutput=e.message;output.textContent="Studio: "+e.message;resultStatus("Error","error");}finally{setBusy(false);revealOutput();}}
 for(const id of ["run","check","tokens","doctor"])$(id).onclick=()=>execute(id);
@@ -101,7 +112,7 @@ if (document.querySelectorAll && document.createTextNode) {
   const coreBusy=setBusy;setBusy=b=>{coreBusy(b);renderFiles();};
   $("clear").onclick=()=>{if(activePanel==="tokens-panel")$("token-output").textContent="";else if(activePanel==="problems")resetProblems();else if(activePanel==="input")$("stdin").value="";else{output.textContent="";lastOutput="";}remember();};
   function side(mode){$("show-settings").checked=true;$("explorer-panel").hidden=mode==="search";$("search-panel").hidden=mode!=="search";$("side-title").textContent=mode==="search"?"SEARCH":"EXPLORER";$("explorer-toggle").classList.toggle("active",mode!=="search");$("search-toggle").classList.toggle("active",mode==="search");}
-  $("explorer-toggle").onclick=()=>side("explorer");$("search-toggle").onclick=()=>{side("search");$("find").focus();};$("settings").onclick=$("settings-rail").onclick=()=>{side("explorer");$("distro").focus();};$("build-toggle").onclick=()=>choosePanel("output");
+  $("explorer-toggle").onclick=()=>side("explorer");$("search-toggle").onclick=()=>{side("search");$("find").focus();};$("settings").onclick=$("settings-rail").onclick=()=>{side("explorer");$("theme-select").focus();};$("build-toggle").onclick=()=>choosePanel("output");
   $("find-next").onclick=()=>{let q=$("find").value;if(!q)return;let at=code.value.indexOf(q,code.selectionEnd);if(at<0)at=code.value.indexOf(q);$("find-result").textContent=at<0?"No match":"Match found";if(at>=0){code.focus();code.setSelectionRange(at,at+q.length);cursor();}};
   $("find").onkeydown=e=>{if(e.key==="Enter")$("find-next").click();};
   function menuAction(id){if(["problems","output","input","tokens-panel"].includes(id))choosePanel(id);else if(id==="explorer")side("explorer");else if(id==="example")addFile(uniqueName("typo.c"),"#include <stdio.h>\n\nint main(void) {\n    int total = 20;\n    printf(\"Total: %d\\n\", totla);\n    return 0;\n}\n","c");else if(id==="about")$("about-dialog").showModal();else if(id==="selectall")code.select();else if(id==="undo"||id==="redo"){code.focus();document.execCommand(id);updateFile();}else $(id)?.click();}
@@ -109,7 +120,7 @@ if (document.querySelectorAll && document.createTextNode) {
   document.addEventListener("click",e=>all(".menu[open]").forEach(d=>{if(!d.contains(e.target))d.open=false;}));
   $("close-about").onclick=()=>$("about-dialog").close();
   $("forget-key").onclick=()=>{$("api-key").value="";$("ai-answer").textContent="API key cleared.";};
-  $("send-ai").onclick=async()=>{const api_key=$("api-key").value.trim(),model=$("api-model").value.trim(),prompt=$("prompt").value;if(!api_key||!model||!prompt.trim()){$("ai-answer").textContent="Enter an API key, a model ID and a prompt first.";return;}const btn=$("send-ai");btn.disabled=true;$("ai-answer").textContent="Waiting for API response…";try{const data=await api("/api/ask",{api_key,model,prompt});$("ai-answer").textContent=data.answer||"(No answer)";}catch(e){$("ai-answer").textContent=e.message;}finally{btn.disabled=false;}};
+  $("send-ai").onclick=async()=>{const api_key=$("api-key").value.trim(),model=$("api-model").value.trim(),prompt=$("prompt").value;if(!api_key||!model||!prompt.trim()){$("ai-answer").textContent="Enter an API key, a model ID and a prompt first.";return;}const btn=$("send-ai");btn.disabled=true;$("ai-answer").textContent="Waiting for API response…";try{const data=await api("/api/ask",{api_key,model,prompt});$("ai-answer").textContent=data.answer||"(No answer)";}catch(e){$("ai-answer").textContent="API request failed: "+e.message;}finally{btn.disabled=false;$("ai-answer").scrollIntoView?.({block:"nearest",behavior:"auto"});}};
 }
 
 
@@ -140,6 +151,25 @@ if (document.querySelectorAll && document.createTextNode) {
   $("chatgpt-disconnect").onclick=async()=>{try{authState(await api("/api/chatgpt/disconnect",{}));$("chatgpt-answer").textContent="";}catch(e){$("chatgpt-status").textContent=e.message;}};
   $("chatgpt-refresh").onclick=async()=>{try{const s=await api("/api/chatgpt/models",{});models(s.models||[]);}catch(e){$("chatgpt-answer").textContent="Model catalog: "+e.message;}};
   $("chatgpt-model").onchange=chatButtons;
-  $("chatgpt-send").onclick=async()=>{const model=$("chatgpt-model").value,prompt=$("prompt").value;if(!authConnected||!model||!prompt.trim()||chatBusy)return;chatBusy=true;chatButtons();$("chatgpt-answer").textContent="Waiting for ChatGPT…";try{const s=await api("/api/chatgpt/ask",{model,prompt});$("chatgpt-answer").textContent=s.answer||"(No answer)";}catch(e){$("chatgpt-answer").textContent=e.message;}finally{chatBusy=false;chatButtons();}};
+  $("chatgpt-send").onclick=async()=>{const model=$("chatgpt-model").value,prompt=$("prompt").value;if(!authConnected||!model||!prompt.trim()||chatBusy)return;chatBusy=true;chatButtons();$("chatgpt-answer").textContent="Waiting for ChatGPT…";try{const s=await api("/api/chatgpt/ask",{model,prompt});$("chatgpt-answer").textContent=s.answer||"(No answer)";}catch(e){$("chatgpt-answer").textContent="ChatGPT request failed: "+e.message;}finally{chatBusy=false;chatButtons();$("chatgpt-answer").scrollIntoView?.({block:"nearest",behavior:"auto"});}};
 }
 
+
+/* Secondary entry point; same existing assistant dialog and consent flow. */
+$("ai-sidebar")?.addEventListener?.("click",()=> $("ai").click());
+
+/* Only the explicitly allowlisted appearance setting is persisted. No code, prompt, key or account data. */
+(function(){
+ const select=$("theme-select"),root=document.documentElement;
+ if(!select||!root)return;
+ const themes=new Set(["professional","neon"]);
+ const normalize=value=>themes.has(value)?value:"professional";
+ function apply(value){value=normalize(value);root.dataset.theme=value;select.value=value;}
+ let initial="professional";
+ try{initial=normalize(localStorage.getItem("fmb-studio-theme"));}catch(e){}
+ apply(initial);
+ select.addEventListener("change",()=>{const value=normalize(select.value);apply(value);try{localStorage.setItem("fmb-studio-theme",value);}catch(e){}});
+})();
+
+/* Two clearly named assistant modes, with a shared preview and always-available manual fallback. */
+(function(){const plan=$("mode-chatgpt"),key=$("mode-api");if(!plan||!key)return;function choose(isApi){plan.setAttribute?.("aria-selected",String(!isApi));key.setAttribute?.("aria-selected",String(isApi));$("plan-pane").hidden=isApi;$("api-pane").hidden=!isApi;}plan.onclick=()=>choose(false);key.onclick=()=>choose(true);choose(false);})();

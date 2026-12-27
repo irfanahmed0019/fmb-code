@@ -71,6 +71,6 @@ test_wrong_saved_subject_does_not_replace_registration (test_siwc.SIWCTests.test
 test_wrong_state_rejected_without_exchange (test_siwc.SIWCTests.test_wrong_state_rejected_without_exchange) ... ok
 
 ----------------------------------------------------------------------
-Ran 71 tests in 5.314s
+Ran 71 tests in 4.097s
 
 OK

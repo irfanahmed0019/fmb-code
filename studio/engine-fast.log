@@ -1,0 +1,5 @@
+demo.py cache, edits and diagnostics OK
+demo.rs cache, edits and diagnostics OK
+Demo.java cache, edits and diagnostics OK
+demo.cpp cache, edits and diagnostics OK
+Fresh stdin, warning replay, runtime errors, flags, exit status, C++ headers, Rust modules and concurrent launches OK

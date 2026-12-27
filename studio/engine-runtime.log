@@ -1,0 +1,9 @@
+PASS: crash.cpp code 139 signal diagnostic SIGSEGV
+PASS: throw.cpp code 134 signal diagnostic SIGABRT
+PASS: normal.cpp code 139 signal diagnostic not emitted
+PASS: normal23.cpp code 23 signal diagnostic not emitted
+PASS: crash.py code 139 signal diagnostic SIGSEGV
+PASS: normal.py code 139 signal diagnostic not emitted
+PASS: fast runtime reporter distinguishes signal from explicit exit
+PASS: existing runtime diagnostic retained
+PASS: isolated PATH identifies missing assembler and missing linker separately

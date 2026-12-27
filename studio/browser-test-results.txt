@@ -1,0 +1,67 @@
+PASS desktop layout and native C run
+PASS explorer, active tabs, unsaved buffers and downloaded Save
+PASS menus, new/close tabs, Search, Select all, panel, Help and Settings
+PASS direct Open and New, Ctrl+Enter run and Ctrl+S save
+PASS real diagnostic + exact Apply fix + corrected run
+PASS stale diagnostic cannot modify edited source
+PASS language and flags synchronization + native tokens
+PASS input, output and Clear preserve source
+PASS adapter qa.cpp
+PASS adapter Main.java
+PASS adapter qa.rs
+Stop UI re-enabled after 0.06s
+PASS Stop actual sleeping Python process
+PASS AI privacy, actual local API route with mocked provider, browser handoff
+PASS subscription OAuth UI with mocked connect, poll, refresh, send and disconnect
+PASS actual toolchain Doctor
+PASS mobile drawer
+PASS compact assistant mode tabs and visible 401 provider / 503 JSON / 502 HTML errors
+PASS theme preference allowlist, reload persistence, and no code/key persistence
+  contrast #problem-message: 10.57:1 (min 4.5:1)
+  contrast #result: 8.04:1 (min 4.5:1)
+  contrast #apply-fix: 10.92:1 (min 4.5:1)
+  contrast .kw: 9.33:1 (min 4.5:1)
+  contrast #run: 9.18:1 (min 4.5:1)
+  contrast #check: 10.87:1 (min 4.5:1)
+  contrast #ai-sidebar: 10.35:1 (min 4.5:1)
+  contrast .file-settings label: 7.66:1 (min 4.5:1)
+  contrast #explorer-panel .sidebar-note: 7.66:1 (min 4.5:1)
+  contrast .file-row.active: 11.52:1 (min 4.5:1)
+  contrast .kw: 9.33:1 (min 4.5:1)
+  contrast #result: 9.54:1 (min 4.5:1)
+PASS professional theme: real diagnostic/run, contrast, labelled assistant and two layouts
+  contrast #problem-message: 8.10:1 (min 4.5:1)
+  contrast #result: 7.84:1 (min 4.5:1)
+  contrast #apply-fix: 13.17:1 (min 4.5:1)
+  contrast .kw: 8.02:1 (min 4.5:1)
+  contrast #run: 12.52:1 (min 4.5:1)
+  contrast #check: 13.59:1 (min 4.5:1)
+  contrast #ai-sidebar: 12.58:1 (min 4.5:1)
+  contrast .file-settings label: 8.18:1 (min 4.5:1)
+  contrast #explorer-panel .sidebar-note: 8.18:1 (min 4.5:1)
+  contrast .file-row.active: 12.98:1 (min 4.5:1)
+  contrast .kw: 8.02:1 (min 4.5:1)
+  contrast #result: 13.40:1 (min 4.5:1)
+PASS neon theme: real diagnostic/run, contrast, labelled assistant and two layouts
+PASS no uncaught browser errors / missing assets
+PASS desktop layout and native C run
+PASS explorer, active tabs, unsaved buffers and downloaded Save
+PASS menus, new/close tabs, Search, Select all, panel, Help and Settings
+PASS direct Open and New, Ctrl+Enter run and Ctrl+S save
+PASS real diagnostic + exact Apply fix + corrected run
+PASS stale diagnostic cannot modify edited source
+PASS language and flags synchronization + native tokens
+PASS input, output and Clear preserve source
+PASS adapter qa.cpp
+PASS adapter Main.java
+PASS adapter qa.rs
+PASS Stop actual sleeping Python process
+PASS AI privacy, actual local API route with mocked provider, browser handoff
+PASS subscription OAuth UI with mocked connect, poll, refresh, send and disconnect
+PASS actual toolchain Doctor
+PASS mobile drawer
+PASS compact assistant mode tabs and visible 401 provider / 503 JSON / 502 HTML errors
+PASS theme preference allowlist, reload persistence, and no code/key persistence
+PASS professional theme: real diagnostic/run, contrast, labelled assistant and two layouts
+PASS neon theme: real diagnostic/run, contrast, labelled assistant and two layouts
+PASS no uncaught browser errors / missing assets

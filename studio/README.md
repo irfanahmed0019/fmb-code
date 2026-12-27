@@ -1,4 +1,4 @@
-# FMB Studio for Windows — preview 0.4
+# FMB Studio for Windows — preview 0.4.1
 
 A local browser-based editor for the **actual FMB v0.9.0 compiler**, with one-click Run, Check, syntax highlighting, source files, program input, diagnostics, safe/GCC modes and two opt-in ChatGPT/OpenAI assistant workflows.
 
@@ -36,7 +36,7 @@ Check toolchains reports optional tools separately from core native C tools (ass
 
 ## What works
 
-Preview 0.4 includes a dark IDE workbench with a file explorer, multiple independent editor tabs, search, compact command bar, syntax highlighting, line numbers, and docked Problems, Output, Input and Tokens panels. Run, Check and toolchain checks reveal the console without the open mobile settings drawer covering it.
+Preview 0.4.1 includes a dark IDE workbench with a file explorer, multiple independent editor tabs, search, compact command bar, syntax highlighting, line numbers, and docked Problems, Output, Input and Tokens panels. Run, Check and toolchain checks reveal the console without the open mobile settings drawer covering it.
 
 - Run, Check, Tokens, Stop, toolchain checks, optional standard input.
 - New/Open/Save, independent in-memory file tabs, and file search. Save downloads the current source to your normal downloads location. Unsaved tabs are not a persistent project and are lost if the browser is closed.
@@ -44,6 +44,10 @@ Preview 0.4 includes a dark IDE workbench with a file explorer, multiple indepen
 - Code is compiled from a temporary single-file snapshot, with no overwrite of saved source. It is not a multi-file project IDE.
 - Ask ChatGPT supports official browser OAuth sign-in for eligible ChatGPT plan usage, an in-editor OpenAI API-key request, and a manual browser handoff fallback. All require explicit user action; no automatic prompts or uploads.
 - Linux compiler output is *not* a native Windows PE executable. Windows runs the Linux-native backend in WSL. Windows host GUI is the local browser editor, not a signed Windows installer.
+
+## Appearance
+
+Open Settings → Theme to choose **Professional** (dark mint) or **Neon / Game** (cyan and violet). Only the chosen theme is stored in browser local storage. The editor and compiler actions are identical in both themes.
 
 ## Two connection methods for context-aware AI assistance
 
@@ -57,7 +61,7 @@ py -3 -m pip install -r requirements-chatgpt.txt
 
 On Linux use `python3 -m pip install -r requirements-chatgpt.txt` in your Python environment. If your distribution manages Python packages, use a virtual environment. The offline editor and API-key mode do not need these dependencies.
 
-Start Studio, choose Ask ChatGPT and find the ChatGPT plan section. Choose a saved registration or add an account, then click **Continue with ChatGPT**. Your normal system browser opens OpenAI's official sign-in and consent page. Sign in and explicitly approve using your ChatGPT plan. The browser returns to a local callback and you can return to Studio; choose a model from your account's live model list, review/edit the prompt, and explicitly send to get a text response in Studio.
+Start Studio, choose Ask ChatGPT and choose the ChatGPT Plan tab. Choose a saved registration or add an account, then click **Continue with ChatGPT**. Your normal system browser opens OpenAI's official sign-in and consent page. Sign in and explicitly approve using your ChatGPT plan. The browser returns to a local callback and you can return to Studio; choose a model from your account's live model list, review/edit the prompt, and explicitly send to get a text response in Studio.
 
 This is the official open-source local-app sign-in preview; eligible accounts/workspaces, supported models, plan limits and availability are controlled by OpenAI. It does not read your ChatGPT conversations, browser cookies or password. [Manage app access and usage in ChatGPT settings](https://chatgpt.com/#settings/Usage). If plan authorization fails, sign in again, use your own API key, or choose the manual **Open ChatGPT** browser fallback. That fallback copies a reviewed prompt for you to paste manually; it is not an in-editor connection.
 
@@ -69,7 +73,7 @@ The plan request uses `https://api.openai.com/v1/responses` with `store:false`, 
 
 ### 2. OpenAI API (bring your own key)
 
-Create a key in your [OpenAI API project](https://platform.openai.com/api-keys), enter it in the optional key field, choose an available model ID, review the prompt, then explicitly send. The answer appears inside Studio. API-key billing is separate from ChatGPT plan usage; see [API billing and limits](https://help.openai.com/en/articles/9039756-managing-billing-for-chatgpt-and-the-api-platform).
+Create a key in your [OpenAI API project](https://platform.openai.com/api-keys), choose the API Key tab and enter it in the masked key field, choose an available model ID, review the prompt, then explicitly send. The answer appears inside Studio. API-key billing is separate from ChatGPT plan usage; see [API billing and limits](https://help.openai.com/en/articles/9039756-managing-billing-for-chatgpt-and-the-api-platform).
 
 The API key stays in memory only for the current request/server processing; Studio does not write it to disk, log it or forward it to a third-party service. The browser key input is never persisted. Studio sends the reviewed prompt directly to `https://api.openai.com/v1/responses` via certificate-verified TLS with `store:false`, not a configurable proxy. The default limit is 1,600 output tokens, prompt limit 240 KB, response cap 512 KB and 30-second socket timeout. [Responses API reference](https://developers.openai.com/api/reference/resources/responses/methods/create).
 
@@ -81,11 +85,11 @@ See [engine/FMB-README.md](engine/FMB-README.md) and [engine/C-GUIDE.md](engine/
 
 This preview is not a native Windows compiler port. Windows/WSL runtime and browser operation need verification on an actual Windows machine.
 
-## Verification in preview 0.4
+## Verification in preview 0.4.1
 
 - **71 automated Python tests passed on Linux:** 39 Studio/engine regressions, 8 mocked API-key/provider tests, and 24 official sign-in protocol tests using synthetic tokens, actual loopback callbacks and mocked OpenAI endpoints. The bundled FMB engine is 0.9.0, x86-64 Linux, glibc 2.39+. Rust compilation was not available on our local test host.
-- Both Node mock-DOM suites and independent static control/asset validation passed. Real engine Check returned the typo suggestion, and Check passed after that exact correction.
-- A real Playwright Chromium test harness covers buttons, browser handoff, both mocked AI connection flows, five language adapters, diagnostics and screenshots. Chromium did not launch on the local test host. Live account sign-in, live inference (including API-key billing), and actual Windows/WSL operation are not yet verified.
+- Three Node mock-DOM suites and independent static control/asset validation passed. Real engine Check returned the typo suggestion, and Check passed after that exact correction.
+- A real Playwright Chromium test harness covers buttons, browser handoff, both mocked AI connection flows, five language adapters, diagnostics and screenshots. Chromium did not launch on the local authoring host; the verified build is tested by the isolated GitHub Actions job. Live account sign-in, live inference (including API-key billing), and actual Windows/WSL operation are not yet verified.
 
 Run checks from the extracted folder:
 
@@ -94,6 +98,7 @@ python -m pip install -r requirements-chatgpt.txt
 python -m unittest -v test_studio test_ai_api test_siwc
 node test_ui.js
 node test_workbench.js
+node test_theme.js
 python static_frontend_check.py web
 ```
 
@@ -105,4 +110,4 @@ python -m playwright install chromium
 python independent_browser.py --screenshots qa-screenshots
 ```
 
-The browser QA deliberately mocks AI endpoints and never submits live credentials or paid requests. See QA-MATRIX.md and the included combined test log for scope and remaining gaps. MIT license: [LICENSE](LICENSE).
+The browser QA deliberately mocks AI endpoints and never submits live credentials or paid requests. See QA-MATRIX.md and the included test logs for scope and remaining gaps. The bundled 0.9.0 engine contains the targeted runtime-signal and missing-tool diagnostic source patch tested separately by CI. The original compiler version remains 0.9.0. MIT license: [LICENSE](LICENSE).
