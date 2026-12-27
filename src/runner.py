@@ -802,7 +802,7 @@ def compile_file(folder, artifact):
         compile_cmd(cmd)
 
 
-def runtime_diagnostic(logtext, code):
+def runtime_diagnostic(logtext, code, signal_number=None):
     import difflib
 
     row = 0
@@ -898,6 +898,29 @@ def runtime_diagnostic(logtext, code):
             )
 
 
+    # Only use actual child signal metadata, never infer it from a normal
+    # positive exit status (a program may deliberately return 139).
+    if signal_number is not None:
+        import signal
+        try:
+            name = signal.Signals(signal_number).name
+        except ValueError:
+            name = f"signal {signal_number}"
+        tips = {
+            "SIGSEGV": "Check array bounds, pointers, and references. Use a debugger or --safe where supported.",
+            "SIGABRT": "Check failed assertions, uncaught exceptions, and the runtime output above.",
+            "SIGBUS": "Check memory access and alignment.",
+            "SIGFPE": "Check arithmetic errors such as division by zero.",
+            "SIGKILL": "Check whether the system or another process forcibly stopped the program.",
+        }
+        error(
+            "Program terminated by signal",
+            f"The operating system reported {name} (signal {signal_number})." if not name.startswith("signal ") else f"The operating system reported {name}.",
+            tips.get(name, "Check runtime output and whether another process interrupted the program."),
+            status=code,
+        )
+
+
 def execute(artifact):
     import subprocess as sp
     import threading
@@ -971,7 +994,7 @@ launch()"""
     reader.join(1)
     code = status if status >= 0 else 128 - status
     if code:
-        runtime_diagnostic(recent.decode(errors="replace"), code)
+        runtime_diagnostic(recent.decode(errors="replace"), code, -status if status < 0 else None)
     return code
 
 
@@ -987,7 +1010,8 @@ def main():
     lines = original.splitlines()
     if mode == "runtime":
         runtime_diagnostic(
-            sys.stdin.buffer.read().decode(errors="replace"), int(options["--status"])
+            sys.stdin.buffer.read().decode(errors="replace"), int(options["--status"]),
+            int(options["--signal"]) if "--signal" in options else None
         )
         return int(options["--status"])
     starts = [0] + [m.end() for m in re.finditer("\n", original)]
