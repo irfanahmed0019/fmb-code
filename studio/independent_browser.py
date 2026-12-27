@@ -588,12 +588,14 @@ def main():
             def hit_full(selector):
                 node=loc(selector)
                 expect(node).to_be_visible()
-                assert node.evaluate('''e=>{
+                result=node.evaluate('''e=>{
                     const r=e.getBoundingClientRect();
-                    if(r.left<0||r.top<0||r.right>innerWidth+1||r.bottom>innerHeight+1) return false;
+                    if(r.left<0||r.top<0||r.right>innerWidth+1||r.bottom>innerHeight+1) return {ok:false,rect:r.toJSON()};
                     const x=r.left+r.width/2;
-                    return [r.top+2,r.top+r.height/2,r.bottom-2].every(y=>e.contains(document.elementFromPoint(x,y)));
-                }'''),(selector,'clipped/covered')
+                    const hits=[r.top+2,r.top+r.height/2,r.bottom-2].map(y=>document.elementFromPoint(x,y));
+                    return {ok:hits.every(h=>e.contains(h)),rect:r.toJSON(),hits:hits.map(h=>h?.id||h?.className||h?.tagName||null),scroll:e.closest('.sidebar-scroll,.assistant-body')?.getBoundingClientRect().toJSON()};
+                }''')
+                assert result['ok'],(selector,'clipped/covered',result)
             def short_layout(theme):
                 try:
                     page.set_viewport_size({'width':1366,'height':620})
@@ -606,7 +608,7 @@ def main():
                         const s=document.querySelector('.sidebar-scroll'),d=document.querySelector('#doctor').getBoundingClientRect(),a=document.querySelector('#ai-sidebar').getBoundingClientRect();
                         return s.scrollHeight>s.clientHeight&&s.getBoundingClientRect().bottom<=d.top+1&&d.bottom<=a.top+1;
                     }''')
-                    loc('#distro').scroll_into_view_if_needed();hit_full('#distro')
+                    loc('#distro').evaluate("e=>e.scrollIntoView({block:'center',inline:'nearest'})");hit_full('#distro')
                     for selector in ('#doctor','#ai-sidebar'): hit_full(selector)
                     siwc.clear();siwc.update(state='connected',connected=True,models=[{'slug':'mock-subscription-model','display_name':'Mock subscription model'}],accounts=[{'client_id':'mock-registration','email':'qa@example.invalid','label':'Fixture'}],active_client_id='mock-registration',email='qa@example.invalid')
                     click('#ai-sidebar');expect(loc('#chatgpt-status')).to_contain_text('Connected')
@@ -623,7 +625,7 @@ def main():
                     page.set_viewport_size({'width':390,'height':620})
                     if not loc('#configuration').is_visible(): click('.drawer-label')
                     for selector in ('#doctor','#ai-sidebar'): hit_full(selector)
-                    loc('#distro').scroll_into_view_if_needed();hit_full('#distro')
+                    loc('#distro').evaluate("e=>e.scrollIntoView({block:'center',inline:'nearest'})");hit_full('#distro')
                     for selector in ('#doctor','#ai-sidebar'): hit_full(selector)
                     click('#ai-sidebar');expect(loc('#aidialog')).to_be_visible()
                     click('#mode-chatgpt');expect(loc('#chatgpt-status')).to_contain_text('Connected')
