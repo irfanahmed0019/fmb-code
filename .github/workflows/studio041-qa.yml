@@ -25,6 +25,9 @@ jobs:
       - name: Assemble patched Studio
         run: |
           unzip -q qa/FMB-Studio-0.4.1-candidate.zip -d /tmp/fmb041
+          # Test-only fix: Playwright must call this route handler with one argument.
+          grep -F 'def gateway(route,status=status,body=body,mime=mime):' /tmp/fmb041/windows-studio/independent_browser.py
+          sed -i 's/def gateway(route,status=status,body=body,mime=mime):/def gateway(route):/' /tmp/fmb041/windows-studio/independent_browser.py
           cp target/release/fmb /tmp/fmb041/windows-studio/engine/fmb
           chmod +x /tmp/fmb041/windows-studio/engine/fmb
           { echo "FMB 0.9.0 diagnostic patch"; echo "Source revision: ${GITHUB_SHA}"; sha256sum /tmp/fmb041/windows-studio/engine/fmb; } > /tmp/fmb041/windows-studio/engine/BUILD-INFO.txt
