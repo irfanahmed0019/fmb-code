@@ -1,4 +1,4 @@
-# FMB Studio for Windows — preview 0.4.3
+# FMB Studio for Windows — preview 0.4.4
 
 A local browser-based editor for the **actual FMB v0.9.0 compiler**, with one-click Run, Check, syntax highlighting, source files, program input, diagnostics, safe/GCC modes and two opt-in ChatGPT/OpenAI assistant workflows.
 
@@ -36,7 +36,7 @@ Check toolchains reports optional tools separately from core native C tools (ass
 
 ## What works
 
-Preview 0.4.3 includes a dark IDE workbench with a file explorer, multiple independent editor tabs, search, compact command bar, syntax highlighting, line numbers, and docked Problems, Output, Input and Tokens panels. Run, Check and toolchain checks reveal the console without the open mobile settings drawer covering it.
+Preview 0.4.4 includes a dark IDE workbench with a file explorer, multiple independent editor tabs, search, compact command bar, syntax highlighting, line numbers, and docked Problems, Output, Input and Tokens panels. Run, Check and toolchain checks reveal the console without the open mobile settings drawer covering it.
 
 - Run, Check, Tokens, Stop, toolchain checks, optional standard input.
 - New/Open/Save, independent in-memory file tabs, and file search. Save downloads the current source to your normal downloads location. Unsaved tabs are not a persistent project and are lost if the browser is closed.
@@ -122,4 +122,9 @@ The browser QA deliberately mocks AI endpoints and never submits live credential
 
 ## 0.4.3 follow-up
 
-The exact compiler diagnostic source patches are included alongside Studio. A loader incompatibility is reported only for a recognized startup diagnostic with exit 126/127; nonfatal linker warnings are preserved in output without overriding successful, failed, or signaled program status.
+The exact compiler diagnostic source patches are included alongside Studio. A loader incompatibility is reported only for a recognized startup diagnostic from a failing launch; nonfatal linker warnings are preserved in output without overriding successful, failed, or signaled program status.
+
+
+## 0.4.4 follow-up
+
+Recognizes strong GLIBC version failures even when the loader exits 1, while the exact 'weak version ... not found' warning remains nonfatal and never overrides the runtime status.

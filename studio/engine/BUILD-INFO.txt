@@ -1,3 +1,4 @@
 FMB 0.9.0 diagnostic patch
-Source revision: 9dedd64af9edfc84cb01136da3c33d555861d776
-de5642ebc73f6e194f5b6a73f91e5b0daec72e23f87a62d1a3bdeb6e7ab5cebe  /tmp/fmb042/windows-studio/engine/fmb
+Source revision: 97976ef15574efe2d492455709e2b779734cde30
+Build verification: https://github.com/irfanahmed0019/fmb-code/actions/runs/52178947725
+de5642ebc73f6e194f5b6a73f91e5b0daec72e23f87a62d1a3bdeb6e7ab5cebe  engine/fmb
