@@ -99,7 +99,13 @@ def classify_result(text, code, mode, filename, gcc, stopped=False):
     """Keep the engine exit code, but explain common host and toolchain failures."""
     if stopped: return text,"Stopped"
     if code==124: return text,"Timed out"
-    if re.search(r"GLIBC_[0-9.]+.*not found|cannot execute: required file not found|Exec format error|failed to run command.*fmb.*No such file or directory",text,re.I):
+    # A genuine Linux loader startup failure exits 126/127. A warning emitted
+    # by a linker (or printed by the program) must not override success or a
+    # real runtime signal. Retain the original output for diagnosis.
+    if code in (126,127) and re.search(
+        r"(?im)^(?:[^\n:]*:\s*){1,2}version\s+[`'\"]GLIBC_[0-9.]+[`'\"]\s+not found\b|"
+        r"(?im:^[^\n]*?(?:cannot execute: required file not found|cannot execute binary file: Exec format error|failed to run command[^\n]*(?:Exec format error|No such file or directory))\s*$)",
+        text):
         text+="\n[Studio: incompatible Linux FMB binary. The bundled x86-64 engine requires glibc 2.39+. Use Debian 13 x86-64 (inside WSL on Windows), or build FMB v0.9.0 from source on your target Linux distro and launch Studio with --engine PATH. See README.]"
         return text,"Incompatible engine"
     if "Studio preflight: missing native C tool(s)" in text:return text,"Core tools missing"

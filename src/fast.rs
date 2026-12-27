@@ -198,9 +198,14 @@ fn execute(tool: &str, file: &str, dir: &Path) -> Result<u8, ()> {
     let status = proc.wait().map_err(fail)?;
     let code = status.code().unwrap_or_else(||128+status.signal().unwrap_or(1));
     let tail = rx.recv_timeout(std::time::Duration::from_secs(1)).unwrap_or_default();
-    if code != 0 && !tail.is_empty() {
-        if let Ok(mut report) = driver(tool,"runtime",file).arg(format!("--status={code}"))
-            .stdin(Stdio::piped()).spawn() {
+    if code != 0 && (!tail.is_empty() || status.signal().is_some()) {
+        let mut diagnostic = driver(tool,"runtime",file);
+        diagnostic.arg(format!("--status={code}"));
+        // Preserve genuine signal information even when stderr was empty.
+        if let Some(signal) = status.signal() {
+            diagnostic.arg(format!("--signal={signal}"));
+        }
+        if let Ok(mut report) = diagnostic.stdin(Stdio::piped()).spawn() {
             if let Some(mut input) = report.stdin.take() { let _ = input.write_all(&tail); }
             let _ = report.wait();
         }

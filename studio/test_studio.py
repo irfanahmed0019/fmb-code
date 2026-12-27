@@ -66,8 +66,31 @@ class StudioTests(unittest.TestCase):
     def test_favicon(self):
         self.assertEqual(self.request("/favicon.svg")[0],200)
     def test_loader_error_guidance(self):
-        text,status=studio.classify_result("fmb: version `GLIBC_2.39' not found",1,"run","demo.c",False)
+        text,status=studio.classify_result("fmb: version `GLIBC_2.39' not found",127,"run","demo.c",False)
         self.assertEqual(status,"Incompatible engine");self.assertIn("--engine PATH",text)
+    def test_glibc_warning_does_not_override_exit_or_signal(self):
+        warning="ld: warning: GLIBC_2.39 not found (using alternative linker)"
+        text,status=studio.classify_result(warning+"\n42",0,"run","demo.c",False)
+        self.assertEqual(status,"Passed");self.assertEqual(text,warning+"\n42")
+        text,status=studio.classify_result(warning,1,"run","demo.c",False)
+        self.assertEqual(status,"Exit 1");self.assertEqual(text,warning)
+        text,status=studio.classify_result(warning+"\n  Message : Program terminated by signal\n  Explanation : The operating system reported SIGSEGV (signal 11).",139,"run","demo.cpp",False)
+        self.assertEqual(status,"Signal SIGSEGV");self.assertNotIn("incompatible Linux FMB binary",text)
+        text,status=studio.classify_result(warning,127,"run","demo.cpp",False)
+        self.assertEqual(status,"Exit 127");self.assertEqual(text,warning)
+    def test_actual_loader_startup_failures(self):
+        for diagnostic,code in (
+            ("/tmp/fmb: /lib/x86_64-linux-gnu/libc.so.6: version `GLIBC_2.39' not found (required by /tmp/fmb)",127),
+            ("timeout: failed to run command './fmb': Exec format error",126),
+            ("timeout: failed to run command './fmb': No such file or directory",127),
+            ("bash: ./fmb: cannot execute: required file not found",127),
+            ("bash: ./fmb: cannot execute binary file: Exec format error",126),
+        ):
+            with self.subTest(diagnostic=diagnostic):
+                text,status=studio.classify_result(diagnostic,code,"run","demo.c",False)
+                self.assertEqual(status,"Incompatible engine");self.assertIn("--engine PATH",text)
+        text,status=studio.classify_result("fmb: version `GLIBC_2.39' not found",0,"run","demo.c",False)
+        self.assertEqual(status,"Passed")
     def test_doctor_optional(self):
         text,status=studio.classify_result("  OK  as GNU assembler\n  OK  ld GNU linker\n  --  rustc Install rustc",1,"doctor","demo.c",False)
         self.assertEqual(status,"Optional tools missing");self.assertIn("rustc",text)

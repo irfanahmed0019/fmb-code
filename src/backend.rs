@@ -1,11 +1,43 @@
 use crate::{Mode, Options};
 use std::{
     fs,
+    fmt,
     io::{self, Write},
     os::unix::fs::DirBuilderExt,
     path::Path,
     process::{Command, Stdio},
 };
+
+// Keep the original error kind and identify the exact failed executable.
+// File creation/write failures remain ordinary I/O errors, not tool errors.
+#[derive(Debug)]
+pub struct ToolStartError {
+    pub tool: String,
+    pub cause: io::Error,
+}
+impl fmt::Display for ToolStartError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "Cannot start '{}' from PATH: {}", self.tool, self.cause)
+    }
+}
+impl std::error::Error for ToolStartError {
+    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
+        Some(&self.cause)
+    }
+}
+impl ToolStartError {
+    pub fn suggestion(&self) -> &'static str {
+        match self.tool.as_str() {
+            "as" | "ld" => "Install binutils or add the assembler/linker to PATH. Check executable permissions.",
+            "cc" | "gcc" => "Install build-essential (or gcc) and ensure the compiler is executable on PATH.",
+            "timeout" => "Install coreutils (or put timeout on PATH).",
+            _ => "Check the tool installation and executable permissions.",
+        }
+    }
+}
+fn tool_start_error(tool: &str, error: io::Error) -> io::Error {
+    io::Error::new(error.kind(), ToolStartError { tool: tool.into(), cause: error })
+}
 
 pub fn finish(options: &Options, assembly: &str) -> io::Result<u8>
 {
@@ -53,7 +85,7 @@ pub fn finish(options: &Options, assembly: &str) -> io::Result<u8>
             {
                 cmd.arg("-S");
             }
-            if !cmd.arg("-o").arg(&program).arg("-lm").status()?.success()
+            if !cmd.arg("-o").arg(&program).arg("-lm").status().map_err(|e| tool_start_error("gcc", e))?.success()
             {
                 return Ok(1);
             }
@@ -80,7 +112,7 @@ pub fn finish(options: &Options, assembly: &str) -> io::Result<u8>
 fn run_program(program: &Path, seconds:Option<u32>) -> io::Result<u8>
 {
     let status = match seconds {
-        Some(n)=>Command::new("timeout").args(["--kill-after=1", &n.to_string()]).arg(program).status()?,
+        Some(n)=>Command::new("timeout").args(["--kill-after=1", &n.to_string()]).arg(program).status().map_err(|e| tool_start_error("timeout",e))?,
         None=>Command::new(program).status()?,
     };
     if seconds.is_some() && status.code()==Some(124) {eprintln!("FMB: time limit reached or program returned 124. Check loop conditions and input.");}
@@ -89,7 +121,8 @@ fn run_program(program: &Path, seconds:Option<u32>) -> io::Result<u8>
 
 fn assemble(command: &mut Command, assembly: &str) -> io::Result<()>
 {
-    let mut child = command.stdin(Stdio::piped()).spawn()?;
+    let tool = command.get_program().to_string_lossy().into_owned();
+    let mut child = command.stdin(Stdio::piped()).spawn().map_err(|e| tool_start_error(&tool,e))?;
     let mut input = child
         .stdin
         .take()
@@ -142,7 +175,7 @@ fn build(assembly: &str, folder: &Path, program: &Path) -> io::Result<()>
         .arg(startup.with_file_name("crtn.o"))
         .arg("-o")
         .arg(program)
-        .status()?;
+        .status().map_err(|e| tool_start_error("ld", e))?;
     if !status.success()
     {
         return Err(io::Error::other(
@@ -171,5 +204,5 @@ fn gcc_command(file: &str) -> io::Result<Command>
 
 pub fn gcc_check(file: &str) -> io::Result<bool>
 {
-    Ok(gcc_command(file)?.arg("-fsyntax-only").status()?.success())
+    Ok(gcc_command(file)?.arg("-fsyntax-only").status().map_err(|e| tool_start_error("gcc",e))?.success())
 }

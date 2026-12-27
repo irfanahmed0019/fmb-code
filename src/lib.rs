@@ -172,8 +172,13 @@ fn finish(options: &Options, assembly: &str) -> Result<u8, ()>
 {
     backend::finish(options, assembly).map_err(|error|
     {
-        show_error("Build", "Could not finish the build", &error.to_string(),
-        "Check the output path and permissions. Install build-essential if the system tools are missing.")
+        if let Some(tool) = error.get_ref().and_then(|cause| cause.downcast_ref::<backend::ToolStartError>()) {
+            let title = if error.kind() == std::io::ErrorKind::NotFound { "Toolchain missing" } else { "Cannot start toolchain" };
+            show_error("Build", title, &error.to_string(), tool.suggestion())
+        } else {
+            show_error("Build", "Could not finish the build", &error.to_string(),
+                "Check the output path, permissions, and any compiler diagnostics above.")
+        }
     })
 }
 
