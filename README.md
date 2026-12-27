@@ -1,10 +1,10 @@
-# FixMyBug · FMB 0.9.0 with Studio 0.4.1
+# FixMyBug · FMB 0.9.0 with Studio 0.4.2
 
 **A Rust-powered teaching compiler that turns confusing errors into clear next steps, with a local editor.**
 
 FMB answers three questions for a beginner: **What went wrong? Why did it happen? How can I fix it?** The native C backend emits x86-64 assembly and explains its own diagnostics; one command-line workflow also runs single-file Python, Rust, Java and C++ through their normal toolchains. Studio is a local browser editor that drives the same engine.
 
-This repository holds the 0.9.0 compiler source and the Studio 0.4.1 editor. The original development history is at [irfanahmed0019/fix-my-bug](https://github.com/irfanahmed0019/fix-my-bug).
+This repository holds the 0.9.0 compiler source and the Studio 0.4.2 editor. The original development history is at [irfanahmed0019/fix-my-bug](https://github.com/irfanahmed0019/fix-my-bug).
 
 ## Quick start: the command line
 
@@ -52,7 +52,7 @@ python3 studio.py --engine ../target/release/fmb
 
 Open the printed `http://127.0.0.1:<port>/` URL. On Windows the Studio README explains the WSL setup and the bundled launcher; the bundled `studio/engine/fmb` is a Linux x86-64 build that needs glibc 2.39 or later, so on an older glibc point `--engine` at a binary you built locally.
 
-What Studio 0.4.1 provides:
+What Studio 0.4.2 provides:
 
 - File explorer, independent in-memory editor tabs, search, syntax highlighting and line numbers.
 - Run, Check, Stop, Check toolchains, Safe mode and GCC compatibility for C.
@@ -86,7 +86,7 @@ launchers/    the ten launcher entry points
 tests/        cargo integration suites and fast.py
 examples/     demo and teaching programs, including deliberate errors
 lab/          planted-bug exercises, grader and timer
-studio/       Studio 0.4.1: Python server, web assets, tests, bundled engine
+studio/       Studio 0.4.2: Python server, web assets, tests, bundled engine
 BENCHMARK.md  how the 0.9.0 numbers were measured
 ```
 

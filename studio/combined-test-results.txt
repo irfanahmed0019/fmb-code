@@ -14,6 +14,7 @@ test_disconnect (test_studio.StudioTests.test_disconnect) ... ok
 test_doctor (test_studio.StudioTests.test_doctor) ... ok
 test_doctor_core (test_studio.StudioTests.test_doctor_core) ... ok
 test_doctor_optional (test_studio.StudioTests.test_doctor_optional) ... ok
+test_engine_signal_diagnostic_is_preserved (test_studio.StudioTests.test_engine_signal_diagnostic_is_preserved) ... ok
 test_favicon (test_studio.StudioTests.test_favicon) ... ok
 test_gcc (test_studio.StudioTests.test_gcc) ... ok
 test_gcc_failure_explanation (test_studio.StudioTests.test_gcc_failure_explanation) ... ok
@@ -71,6 +72,6 @@ test_wrong_saved_subject_does_not_replace_registration (test_siwc.SIWCTests.test
 test_wrong_state_rejected_without_exchange (test_siwc.SIWCTests.test_wrong_state_rejected_without_exchange) ... ok
 
 ----------------------------------------------------------------------
-Ran 71 tests in 4.097s
+Ran 72 tests in 3.287s
 
 OK

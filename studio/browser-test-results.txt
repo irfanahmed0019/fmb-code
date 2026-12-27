@@ -9,7 +9,7 @@ PASS input, output and Clear preserve source
 PASS adapter qa.cpp
 PASS adapter Main.java
 PASS adapter qa.rs
-Stop UI re-enabled after 0.06s
+Stop UI re-enabled after 3.32s
 PASS Stop actual sleeping Python process
 PASS AI privacy, actual local API route with mocked provider, browser handoff
 PASS subscription OAuth UI with mocked connect, poll, refresh, send and disconnect
@@ -43,6 +43,8 @@ PASS professional theme: real diagnostic/run, contrast, labelled assistant and t
   contrast .kw: 8.02:1 (min 4.5:1)
   contrast #result: 13.40:1 (min 4.5:1)
 PASS neon theme: real diagnostic/run, contrast, labelled assistant and two layouts
+PASS professional: short-height controls fully reachable, keyboard and mobile scroll
+PASS neon: short-height controls fully reachable, keyboard and mobile scroll
 PASS no uncaught browser errors / missing assets
 PASS desktop layout and native C run
 PASS explorer, active tabs, unsaved buffers and downloaded Save
@@ -64,4 +66,6 @@ PASS compact assistant mode tabs and visible 401 provider / 503 JSON / 502 HTML 
 PASS theme preference allowlist, reload persistence, and no code/key persistence
 PASS professional theme: real diagnostic/run, contrast, labelled assistant and two layouts
 PASS neon theme: real diagnostic/run, contrast, labelled assistant and two layouts
+PASS professional: short-height controls fully reachable, keyboard and mobile scroll
+PASS neon: short-height controls fully reachable, keyboard and mobile scroll
 PASS no uncaught browser errors / missing assets

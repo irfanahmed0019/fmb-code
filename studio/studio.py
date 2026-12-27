@@ -119,6 +119,12 @@ def classify_result(text, code, mode, filename, gcc, stopped=False):
         missing=bool(re.search(r"Toolchain missing|Cannot find|not found|No such file",text,re.I))
         text+="\n[Studio: rustc "+("is missing" if missing else "is unavailable or not executable")+" in the selected Linux/WSL PATH. Install rustc, verify with rustc --version, and ensure it is executable.]"
         return text,"Rust toolchain missing" if missing else "Rust toolchain unavailable"
+    # The patched engine provides a structured signal diagnostic. Preserve it
+    # rather than appending a contradictory generic C++ warning.
+    if mode=="run" and code>=128:
+        reported=re.search(r"(?m)^\s*Message\s*:\s*Program terminated by signal\s*\n\s*Explanation\s*:\s*The operating system reported (SIG[A-Z0-9]+) \(signal (\d+)\)",text)
+        if reported and code==128+int(reported.group(2)):
+            return text,f"Signal {reported.group(1)}"
     if mode=="run" and Path(filename).suffix in {".cpp",".cc",".cxx",".C"} and code!=0 and (code<0 or code>=128 or not text.strip() or re.search(r"terminate called|uncaught|segmentation fault",text,re.I)):
         text+="\n[Studio: C++ runtime failed. A signal, uncaught exception or explicit nonzero exit is possible. Check exception handling, pointer/array bounds and program output. The exact cause is not confirmed.]"
     if mode=="run" and gcc and code!=0 and (re.search(r"GCC mode runs",text) or code<0 or code>=128):
@@ -269,3 +275,4 @@ def main():
     except KeyboardInterrupt: pass
     finally:server.runner.stop();server.server_close()
 if __name__=="__main__": main()
+

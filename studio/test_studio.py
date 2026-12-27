@@ -86,6 +86,16 @@ class StudioTests(unittest.TestCase):
     def test_native_stdin_warning(self):
         stat,res=self.request("/api/run",self.payload(stdin="1\n"))
         self.assertEqual(stat,200);self.assertIn("does not support scanf/stdin",res["output"])
+    def test_engine_signal_diagnostic_is_preserved(self):
+        report="  Message    : Program terminated by signal\n  Explanation : The operating system reported SIGSEGV (signal 11)."
+        text,status=studio.classify_result(report,139,"run","main.cpp",False)
+        self.assertEqual(text,report)
+        self.assertEqual(status,"Signal SIGSEGV")
+        _,status=studio.classify_result(report,1,"run","main.cpp",False)
+        self.assertEqual(status,"Exit 1")
+        text,status=studio.classify_result("",139,"run","main.cpp",False)
+        self.assertEqual(status,"Exit 139")
+        self.assertNotIn("SIGSEGV",text)
     def test_cpp_runtime_failure(self):
         text,status=studio.classify_result("",139,"run","main.cpp",False)
         self.assertIn("C++ runtime failed",text)
@@ -140,3 +150,4 @@ class StudioTests(unittest.TestCase):
         handler.wfile=Broken()
         handler.respond(200,{"ok":True})
 if __name__=="__main__":unittest.main(verbosity=2)
+
