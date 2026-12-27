@@ -585,6 +585,58 @@ def main():
                     assert theme_palettes["neon"]!=theme_palettes["professional"],theme_palettes
             for theme in themes:
                 test(f"{theme} theme: real diagnostic/run, contrast, labelled assistant and two layouts",lambda t=theme:themed_editor(t))
+            def hit_full(selector):
+                node=loc(selector)
+                expect(node).to_be_visible()
+                assert node.evaluate('''e=>{
+                    const r=e.getBoundingClientRect();
+                    if(r.left<0||r.top<0||r.right>innerWidth+1||r.bottom>innerHeight+1) return false;
+                    const x=r.left+r.width/2;
+                    return [r.top+2,r.top+r.height/2,r.bottom-2].every(y=>e.contains(document.elementFromPoint(x,y)));
+                }'''),(selector,'clipped/covered')
+            def short_layout(theme):
+                try:
+                    page.set_viewport_size({'width':1366,'height':620})
+                    set_theme(theme)
+                    loc('#file').set_input_files([{'name':f'layout_{i}.c','mimeType':'text/plain','buffer':GOOD.encode()} for i in range(12)])
+                    expect(loc('#file-list')).to_contain_text('layout_11.c')
+                    loc('.sidebar-scroll').evaluate('e=>e.scrollTop=0')
+                    for selector in ('#doctor','#ai-sidebar'): hit_full(selector)
+                    assert page.evaluate('''()=>{
+                        const s=document.querySelector('.sidebar-scroll'),d=document.querySelector('#doctor').getBoundingClientRect(),a=document.querySelector('#ai-sidebar').getBoundingClientRect();
+                        return s.scrollHeight>s.clientHeight&&s.getBoundingClientRect().bottom<=d.top+1&&d.bottom<=a.top+1;
+                    }''')
+                    loc('#distro').scroll_into_view_if_needed();hit_full('#distro')
+                    for selector in ('#doctor','#ai-sidebar'): hit_full(selector)
+                    siwc.clear();siwc.update(state='connected',connected=True,models=[{'slug':'mock-subscription-model','display_name':'Mock subscription model'}],accounts=[{'client_id':'mock-registration','email':'qa@example.invalid','label':'Fixture'}],active_client_id='mock-registration',email='qa@example.invalid')
+                    click('#ai-sidebar');expect(loc('#chatgpt-status')).to_contain_text('Connected')
+                    loc('.assistant-body').evaluate('e=>e.scrollTop=0')
+                    for selector in ('#close-ai','#mode-chatgpt','#mode-api','#prompt','#copy-ai','#chatgpt-account','#chatgpt-connect','#chatgpt-disconnect','#chatgpt-model','#chatgpt-refresh','#chatgpt-send'): hit_full(selector)
+                    loc('#chatgpt-model').select_option('mock-subscription-model');expect(loc('#chatgpt-send')).to_be_enabled()
+                    loc('#chatgpt-model').focus();page.keyboard.press('Tab');expect(loc('#chatgpt-refresh')).to_be_focused();page.keyboard.press('Tab');expect(loc('#chatgpt-send')).to_be_focused()
+                    page.screenshot(path=str(args.screenshots/f'studio-{theme}-short-plan.png'))
+                    click('#mode-api');loc('.assistant-body').evaluate('e=>e.scrollTop=0')
+                    for selector in ('#close-ai','#mode-chatgpt','#mode-api','#prompt','#api-key','#api-model','#forget-key','#send-ai'): hit_full(selector)
+                    loc('#api-key').focus();page.keyboard.press('Tab');expect(loc('#api-model')).to_be_focused();page.keyboard.press('Tab');expect(loc('#forget-key')).to_be_focused();page.keyboard.press('Tab');expect(loc('#send-ai')).to_be_focused()
+                    page.screenshot(path=str(args.screenshots/f'studio-{theme}-short-api.png'))
+                    click('#close-ai')
+                    page.set_viewport_size({'width':390,'height':620})
+                    if not loc('#configuration').is_visible(): click('.drawer-label')
+                    for selector in ('#doctor','#ai-sidebar'): hit_full(selector)
+                    loc('#distro').scroll_into_view_if_needed();hit_full('#distro')
+                    for selector in ('#doctor','#ai-sidebar'): hit_full(selector)
+                    click('#ai-sidebar');expect(loc('#aidialog')).to_be_visible()
+                    click('#mode-chatgpt');expect(loc('#chatgpt-status')).to_contain_text('Connected')
+                    loc('#chatgpt-model').select_option('mock-subscription-model');loc('#chatgpt-model').focus();loc('#chatgpt-model').scroll_into_view_if_needed();hit_full('#chatgpt-model')
+                    page.keyboard.press('Tab');expect(loc('#chatgpt-refresh')).to_be_focused();loc('#chatgpt-refresh').scroll_into_view_if_needed();hit_full('#chatgpt-refresh')
+                    page.keyboard.press('Tab');expect(loc('#chatgpt-send')).to_be_focused();loc('#chatgpt-send').scroll_into_view_if_needed();hit_full('#chatgpt-send')
+                    click('#close-ai')
+                finally:
+                    siwc.clear();siwc.update(state='disconnected',connected=False,models=[],accounts=[])
+                    if loc('#aidialog').is_visible():click('#close-ai')
+                    page.set_viewport_size({'width':1280,'height':800})
+            for theme in themes:
+                test(f'{theme}: short-height controls fully reachable, keyboard and mobile scroll',lambda t=theme:short_layout(t))
             def hygiene():
                 assert not errors,errors
                 assert not unexpected_http,unexpected_http
@@ -596,3 +648,4 @@ def main():
     return int(any(status=="FAIL" for status,_ in checks))
 if __name__=="__main__":
     raise SystemExit(main())
+

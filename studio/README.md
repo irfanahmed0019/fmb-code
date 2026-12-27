@@ -1,4 +1,4 @@
-# FMB Studio for Windows — preview 0.4.1
+# FMB Studio for Windows — preview 0.4.2
 
 A local browser-based editor for the **actual FMB v0.9.0 compiler**, with one-click Run, Check, syntax highlighting, source files, program input, diagnostics, safe/GCC modes and two opt-in ChatGPT/OpenAI assistant workflows.
 
@@ -36,7 +36,7 @@ Check toolchains reports optional tools separately from core native C tools (ass
 
 ## What works
 
-Preview 0.4.1 includes a dark IDE workbench with a file explorer, multiple independent editor tabs, search, compact command bar, syntax highlighting, line numbers, and docked Problems, Output, Input and Tokens panels. Run, Check and toolchain checks reveal the console without the open mobile settings drawer covering it.
+Preview 0.4.2 includes a dark IDE workbench with a file explorer, multiple independent editor tabs, search, compact command bar, syntax highlighting, line numbers, and docked Problems, Output, Input and Tokens panels. Run, Check and toolchain checks reveal the console without the open mobile settings drawer covering it.
 
 - Run, Check, Tokens, Stop, toolchain checks, optional standard input.
 - New/Open/Save, independent in-memory file tabs, and file search. Save downloads the current source to your normal downloads location. Unsaved tabs are not a persistent project and are lost if the browser is closed.
@@ -85,7 +85,7 @@ See [engine/FMB-README.md](engine/FMB-README.md) and [engine/C-GUIDE.md](engine/
 
 This preview is not a native Windows compiler port. Windows/WSL runtime and browser operation need verification on an actual Windows machine.
 
-## Verification in preview 0.4.1
+## Verification in preview 0.4.1 (baseline)
 
 - **71 automated Python tests passed on Linux:** 39 Studio/engine regressions, 8 mocked API-key/provider tests, and 24 official sign-in protocol tests using synthetic tokens, actual loopback callbacks and mocked OpenAI endpoints. The bundled FMB engine is 0.9.0, x86-64 Linux, glibc 2.39+. Rust compilation was not available on our local test host.
 - Three Node mock-DOM suites and independent static control/asset validation passed. Real engine Check returned the typo suggestion, and Check passed after that exact correction.
@@ -111,3 +111,11 @@ python independent_browser.py --screenshots qa-screenshots
 ```
 
 The browser QA deliberately mocks AI endpoints and never submits live credentials or paid requests. See QA-MATRIX.md and the included test logs for scope and remaining gaps. The bundled 0.9.0 engine contains the targeted runtime-signal and missing-tool diagnostic source patch tested separately by CI. The original compiler version remains 0.9.0. MIT license: [LICENSE](LICENSE).
+
+## 0.4.2 follow-up
+
+- On short desktop displays, the assistant uses a responsive two-column layout with a separately scrolling body and a visible header. On narrow screens, all controls remain reachable through scrolling.
+- Check toolchains and Ask ChatGPT are pinned separately from the scrollable explorer.
+- The Studio runner retains the FMB engine's specific confirmed signal diagnostic instead of adding a contradictory generic warning. An explicit nonzero program exit is not evidence of a signal.
+- The CLI source in the repository now includes the diagnostic fixes for the bundled 0.9.0 engine. Rebuild from this source to reproduce them.
+- Linux CI tests the build and real Chromium with mocked AI endpoints. Windows/WSL and live ChatGPT OAuth are still unverified.

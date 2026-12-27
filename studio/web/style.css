@@ -159,3 +159,32 @@ dialog a{color:#9cf0d4}
 [data-theme="neon"] .assistant-modes button[aria-selected=true]{background:#10333d;border-color:#3bafc0;color:#b7f9ff}
 [data-theme="neon"] #aidialog .assistant-answer{background:#09151e;border-color:#285363}
 @media(max-height:680px){#aidialog{padding:12px 16px}#aidialog .dialog-top{top:-12px}}
+
+
+/* Keep bottom actions separate from the scrollable explorer. */
+.sidebar-scroll{flex:1 1 0;min-height:0;scroll-padding:8px}
+.sidebar-actions{display:flex;flex:none;flex-direction:column;gap:6px;margin:0;padding:7px 13px 5px;border-top:1px solid var(--edge);background:var(--side)}
+.sidebar-actions #doctor{width:100%;min-height:29px;padding:4px 8px;justify-content:flex-start;border-color:#384652;background:#1c2631;font-size:12px}
+.sidebar-actions .assistant-cta{margin:0;min-height:34px;width:100%}
+[data-theme="neon"] .sidebar-actions #doctor{background:#0c1b25;border-color:#2b5262;color:#c2f2fb;border-radius:1px}
+/* Modal header stays visible outside a separately scrollable body. */
+#aidialog[open]{display:flex;flex-direction:column;overflow:hidden;max-height:90dvh}
+#aidialog .dialog-top{position:static;flex:none;top:auto}
+#aidialog .assistant-body{min-height:0;overflow:auto;scroll-padding:8px;overflow-wrap:anywhere}
+#aidialog .assistant-body select{width:100%;max-width:100%}
+#aidialog .assistant-body button{white-space:normal}
+#aidialog section[role=tabpanel]{min-width:0}
+#aidialog #copy-status:empty{display:none}
+@media(min-width:800px) and (max-height:740px){
+ #aidialog{width:min(900px,94vw)}
+ #aidialog .assistant-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:start;gap:8px 18px}
+ #aidialog .assistant-disclosure,#aidialog .assistant-modes{grid-column:1/-1;margin:0}
+ #aidialog .assistant-preview{min-width:0}
+ #aidialog #prompt{height:clamp(100px,27vh,185px)}
+ #aidialog section[role=tabpanel]{grid-column:2;grid-row:3;margin:0;padding:0 0 0 15px;border-top:0;border-left:1px solid var(--edge)}
+ #aidialog .dialog-actions{margin-top:6px}
+ #aidialog .assistant-preview .dialog-actions{justify-content:flex-start}
+ #aidialog .assistant-preview .dialog-actions a{margin-right:0}
+ #aidialog section[role=tabpanel] p{margin:4px 0 6px}
+ #aidialog section[role=tabpanel] label{margin:6px 0 3px}
+}
