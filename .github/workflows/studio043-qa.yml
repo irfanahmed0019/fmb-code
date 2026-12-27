@@ -1,0 +1,65 @@
+name: FMB Code 0.4.3 QA
+on:
+  push:
+    branches: ['studio/v0.4.3-qa']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify published bundle and CLI source
+        run: |
+          set -o pipefail
+          chmod +x studio/engine/fmb
+          echo 'de5642ebc73f6e194f5b6a73f91e5b0daec72e23f87a62d1a3bdeb6e7ab5cebe  studio/engine/fmb' | sha256sum -c -
+          python3 tests/runtime_qa.py --binary studio/engine/fmb
+          cargo test --offline --release --locked 2>&1 | tee studio/engine-cargo.log
+          cargo build --release --offline --locked --bin fmb
+          python3 tests/fast.py ./target/release/fmb | tee studio/engine-fast.log
+          python3 tests/runtime_qa.py --binary target/release/fmb | tee studio/engine-runtime.log
+      - name: Assemble the verified Studio preview
+        run: |
+          mkdir -p /tmp/fmb043
+          cp -r studio /tmp/fmb043/windows-studio
+          cp target/release/fmb /tmp/fmb043/windows-studio/engine/fmb
+          chmod +x /tmp/fmb043/windows-studio/engine/fmb
+          { echo "FMB 0.9.0 diagnostic patch"; echo "Source revision: ${GITHUB_SHA}"; sha256sum /tmp/fmb043/windows-studio/engine/fmb; } > /tmp/fmb043/windows-studio/engine/BUILD-INFO.txt
+      - name: Install test-only dependencies
+        working-directory: /tmp/fmb043/windows-studio
+        run: |
+          python -m pip install -r requirements-chatgpt.txt playwright
+          python -m playwright install --with-deps chromium
+      - name: Backend and frontend regression tests
+        working-directory: /tmp/fmb043/windows-studio
+        run: |
+          set -o pipefail
+          python -m unittest -v test_studio test_ai_api test_siwc 2>&1 | tee combined-test-results.txt
+          { node test_ui.js; node test_workbench.js; node test_theme.js; python static_frontend_check.py web; } | tee ui-test-results.txt
+      - name: Real Chromium with both themes including short window
+        working-directory: /tmp/fmb043/windows-studio
+        run: |
+          set -o pipefail
+          python independent_browser.py --screenshots /tmp/studio043-screenshots | tee browser-test-results.txt
+      - name: Package verified build
+        working-directory: /tmp/fmb043
+        run: |
+          zip -q -r FMB-Studio-Windows-Preview-0.4.3.zip windows-studio -x '*/__pycache__/*' '*.pyc'
+          unzip -t FMB-Studio-Windows-Preview-0.4.3.zip
+          sha256sum FMB-Studio-Windows-Preview-0.4.3.zip
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: studio043-browser-screenshots
+          path: /tmp/studio043-screenshots
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        with:
+          name: studio043-verified-package
+          path: /tmp/fmb043/FMB-Studio-Windows-Preview-0.4.3.zip
