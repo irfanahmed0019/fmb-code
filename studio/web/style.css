@@ -188,3 +188,6 @@ dialog a{color:#9cf0d4}
  #aidialog section[role=tabpanel] p{margin:4px 0 6px}
  #aidialog section[role=tabpanel] label{margin:6px 0 3px}
 }
+
+/* Mobile drawers need a definite available height for their flex scrollport. */
+@media(max-width:700px){.drawer-toggle:checked~.sidebar{height:calc(100% - 32px);max-height:calc(100% - 32px)}.sidebar-scroll{min-height:0}}
