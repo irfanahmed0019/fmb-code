@@ -23,7 +23,7 @@ class StudioTests(unittest.TestCase):
     def test_main_page(self):
         stat,body=self.request("/");self.assertEqual(stat,200);self.assertIn(self.s.token,body);self.assertIn("Ask ChatGPT",body)
     def test_assets(self):
-        self.assertEqual(self.request("/app.js")[0],200);self.assertEqual(self.request("/style.css")[0],200)
+        self.assertEqual(self.request("/app.js")[0],200);self.assertEqual(self.request("/workspace.js")[0],200);self.assertEqual(self.request("/style.css")[0],200)
     def test_bad_token(self):self.assertEqual(self.request("/api/run",self.payload(),False)[0],403)
     def test_c_run(self):
         status,res=self.request("/api/run",self.payload());self.assertEqual(status,200);self.assertEqual(res["exit"],0);self.assertIn("Answer: 14",res["output"])
@@ -186,4 +186,5 @@ class StudioTests(unittest.TestCase):
         handler.wfile=Broken()
         handler.respond(200,{"ok":True})
 if __name__=="__main__":unittest.main(verbosity=2)
+
 

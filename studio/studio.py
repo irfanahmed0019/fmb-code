@@ -238,7 +238,7 @@ class Handler(BaseHTTPRequestHandler):
         if path in ("/","/index.html"):
             html=(ROOT/"web/index.html").read_text().replace("__TOKEN__",self.server.token)
             return self.respond(200,html.encode(),"text/html; charset=utf-8")
-        assets={"/style.css":("style.css","text/css"),"/app.js":("app.js","application/javascript"),"/favicon.svg":("favicon.svg","image/svg+xml"),"/favicon.ico":("favicon.svg","image/svg+xml")}
+        assets={"/style.css":("style.css","text/css"),"/app.js":("app.js","application/javascript"),"/workspace.js":("workspace.js","application/javascript"),"/favicon.svg":("favicon.svg","image/svg+xml"),"/favicon.ico":("favicon.svg","image/svg+xml")}
         if path in assets:
             f,mime=assets[path];return self.respond(200,(ROOT/"web"/f).read_bytes(),mime)
         return self.respond(404,{"error":"Not found."})
@@ -284,4 +284,5 @@ def main():
     except KeyboardInterrupt: pass
     finally:server.runner.stop();server.server_close()
 if __name__=="__main__": main()
+
 

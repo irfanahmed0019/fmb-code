@@ -1,4 +1,4 @@
-# FMB Studio for Windows — preview 0.4.4
+# FMB Studio for Windows — preview 0.5.0
 
 A local browser-based editor for the **actual FMB v0.9.0 compiler**, with one-click Run, Check, syntax highlighting, source files, program input, diagnostics, safe/GCC modes and two opt-in ChatGPT/OpenAI assistant workflows.
 
@@ -36,7 +36,7 @@ Check toolchains reports optional tools separately from core native C tools (ass
 
 ## What works
 
-Preview 0.4.4 includes a dark IDE workbench with a file explorer, multiple independent editor tabs, search, compact command bar, syntax highlighting, line numbers, and docked Problems, Output, Input and Tokens panels. Run, Check and toolchain checks reveal the console without the open mobile settings drawer covering it.
+Preview 0.5.0 includes a dark IDE workbench with a file explorer, multiple independent editor tabs, search, compact command bar, syntax highlighting, line numbers, and docked Problems, Output, Input and Tokens panels. Run, Check and toolchain checks reveal the console without the open mobile settings drawer covering it.
 
 - Run, Check, Tokens, Stop, toolchain checks, optional standard input.
 - New/Open/Save, independent in-memory file tabs, and file search. Save downloads the current source to your normal downloads location. Unsaved tabs are not a persistent project and are lost if the browser is closed.
@@ -128,3 +128,12 @@ The exact compiler diagnostic source patches are included alongside Studio. A lo
 ## 0.4.4 follow-up
 
 Recognizes strong GLIBC version failures even when the loader exits 1, while the exact 'weak version ... not found' warning remains nonfatal and never overrides the runtime status.
+
+
+## 0.5.0 folder workspaces
+
+- **Open Folder** in a supported Chromium browser (Chrome/Edge on a secure loopback origin) selects a real local folder through the browser's permission picker. Only the folder you choose is accessible. Nested file/folder paths are shown in an expandable Explorer; files are read only when opened. Create blank files and folders, add multiple files, and save edited text directly to the selected folder. Native file rename may require copy/verify/remove; native directory renaming is unavailable when the browser cannot safely move it. Deletion requires confirmation and does not silently overwrite a different file.
+- A **New blank workspace** starts an in-memory scratch project. **Import Folder** is the fallback for browsers without native directory access: its hierarchy is imported as an in-memory copy, not linked to the original filesystem. Use downloads to save copies; imported or scratch data will not survive reload. The UI labels the current mode.
+- In native mode only the browser-granted directory handle is saved in IndexedDB, never raw source, prompt text or API keys. Refreshing the same running Studio origin restores the directory if permission remains granted; otherwise use Reconnect and explicitly authorize it again. Changing the loopback port changes the origin and requires choosing the folder again. Unsaved edits are held in memory, so save before reload/close. The browser can deny restricted folders or revoke access.
+- The folder tree is intentionally bounded to 20,000 entries and 64 levels; any inaccessible or omitted path is reported rather than silently dropped. Text editing is limited to 2 MiB per file. Native Run/Check/Tokens still submit only the active supported source file (maximum 200 KB) and its basename to the local FMB backend. Relative imports/linking across several source files are not yet implemented. Binary files are listed but are not edited as text.
+- Keep your files backed up. A real OS folder picker and Windows/WSL are not yet tested; Chromium integration tests use real origin-private filesystem handles returned through a fixture picker, not a user-visible OS folder. Live ChatGPT sign-in remains unverified.
