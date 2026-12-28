@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<title>FixMyBug (FMB) benchmarks | GCC, Python, rustc, Java and G++</title>
+<meta name="description" content="FixMyBug benchmarks: build and run times for the same 20,000-line test in C, Python, Rust, Java and C++. Download the programs and raw timings.">
+<meta name="theme-color" content="#09091b">
+<meta property="og:site_name" content="FixMyBug">
+<meta property="og:type" content="website">
+<meta property="og:title" content="FixMyBug (FMB) benchmarks | GCC, Python, rustc, Java and G++">
+<meta property="og:description" content="FixMyBug benchmarks: build and run times for the same 20,000-line test in C, Python, Rust, Java and C++. Download the programs and raw timings.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="FixMyBug (FMB) benchmarks | GCC, Python, rustc, Java and G++">
+<meta name="twitter:description" content="FixMyBug benchmarks: build and run times for the same 20,000-line test in C, Python, Rust, Java and C++. Download the programs and raw timings.">
+<meta name="twitter:image" content="https://fixmybug.pages.dev/dusk.png">
+<link rel="canonical" href="https://fixmybug.pages.dev/benchmarks/">
+<meta property="og:url" content="https://fixmybug.pages.dev/benchmarks/">
+<meta property="og:image" content="https://fixmybug.pages.dev/dusk.png">
+<meta property="og:image:alt" content="The FixMyBug night sky above a forest and a lookout tower">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "FixMyBug (FMB) benchmarks | GCC, Python, rustc, Java and G++", "description": "FixMyBug benchmarks: build and run times for the same 20,000-line test in C, Python, Rust, Java and C++. Download the programs and raw timings.", "isPartOf": {"@type": "WebSite", "name": "FixMyBug", "alternateName": "FMB", "url": "https://fixmybug.pages.dev/"}, "about": {"@type": "SoftwareSourceCode", "name": "FixMyBug", "description": "Compare build and run times for the same arithmetic test in five languages. Download the 20,000-line programs, raw timings and reproducible FMB benchmark.", "codeRepository": "https://github.com/irfanahmed0019/fix-my-bug", "programmingLanguage": "Rust"}, "url": "https://fixmybug.pages.dev/benchmarks/"}</script>
+<link rel="icon" href="/bug.svg"><link rel="preload" href="/700Bold.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/pages.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "name": "FixMyBug", "alternateName": "FMB", "url": "https://fixmybug.pages.dev/", "logo": "https://fixmybug.pages.dev/bug.svg", "sameAs": ["https://github.com/irfanahmed0019/fix-my-bug"]}]}</script>
+</head><body id="top" class="benchmarks">
+<a href="#main" class="skip">Skip to content</a>
+<div class="sky" aria-hidden="true"><div class="stars"></div><i class="comet west"></i><i class="comet north"></i><i class="comet east"></i><i class="comet high"></i></div>
+
+<header><a class="brand" href="/" aria-label="FMB home"><img src="/bug.svg" width="32" height="32" alt="">FMB</a><nav aria-label="Main"><a href="/">Compiler</a><a href="/benchmarks/" aria-current="page">Benchmarks</a><a href="/studio/">Studio</a><a href="https://github.com/irfanahmed0019/fix-my-bug#readme">Docs</a></nav><a class="github" href="https://github.com/irfanahmed0019/fix-my-bug"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.4c-3.3.7-4-1.4-4-1.4-.6-1.4-1.4-1.8-1.4-1.8-1.1-.8.1-.8.1-.8 1.2.1 1.8 1.3 1.8 1.3 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-6a4.7 4.7 0 0 1 1.3-3.2 4.4 4.4 0 0 1 .1-3.2s1-.3 3.3 1.2a11.8 11.8 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2a4.4 4.4 0 0 1 .1 3.2 4.7 4.7 0 0 1 1.3 3.3c0 4.6-2.8 5.6-5.5 5.9.5.4.9 1.1.9 2.2v3.5c0 .3.2.7.8.6A12 12 0 0 0 12 .5"/></svg>GitHub</a></header>
+<main id="main"><section class="intro"><span class="tag"><span>✦</span> FMB 1.0.1 · Experimental</span>
+<h1>FMB build <span>times</span></h1><p>Five languages. One 20,000-line arithmetic test.<br class="wide"> Compare fresh builds and check the results yourself.</p></section>
+<section class="matrix terminal" aria-labelledby="bench-title"><div class="matrixhead"><h2 id="bench-title">Median time in ms</h2><div class="toggle" role="group" aria-label="Choose measurement"><button aria-pressed="true">Build</button><button aria-pressed="false">Run</button><button aria-pressed="false">Both</button></div></div>
+<table><thead><tr><th>Language</th><th>Direct</th><th>FMB</th><th>Relative time</th></tr></thead><tbody><tr data-values="[[3585.686, 3.094, 3588.552], [19.647, 1.797, 23.546]]"><th scope="row">C<small>GCC</small></th><td>3,585.69</td><td>19.65</td><td><div class="pair"><i></i><i style="width:0.5479286250943334%"></i></div></td></tr>
+<tr data-values="[[355.401, 37.587, 350.426], [31.738, 0.923, 32.661]]"><th scope="row">Python<small>py_compile</small></th><td>355.40</td><td>31.74</td><td><div class="pair"><i></i><i style="width:8.930194343853843%"></i></div></td></tr>
+<tr data-values="[[12037.739, 4.519, 12041.563], [26.879, 1.733, 27.841]]"><th scope="row">Rust<small>rustc</small></th><td>12,037.74</td><td>26.88</td><td><div class="pair"><i></i><i style="width:0.22328943998536604%"></i></div></td></tr>
+<tr data-values="[[2972.903, 79.159, 3054.151], [25.419, 1.363, 26.584]]"><th scope="row">Java<small>JDK compiler</small></th><td>2,972.90</td><td>25.42</td><td><div class="pair"><i></i><i style="width:0.8550228514014754%"></i></div></td></tr>
+<tr data-values="[[4642.497, 4.453, 4646.95], [24.807, 0.955, 25.588]]"><th scope="row">C++<small>G++</small></th><td>4,642.50</td><td>24.81</td><td><div class="pair"><i></i><i style="width:0.5343460641977797%"></i></div></td></tr>
+</tbody></table>
+<p id="measureNote" aria-live="polite">Three fresh builds per language. Python produces bytecode. FMB produces a Linux executable. Each row has its own scale.</p></section>
+<section class="method watch"><h2>What did we measure?</h2><p>Each program contains 100 helper functions and 19,594 arithmetic updates. We changed the constants each trial, built in a fresh directory and checked the output against an independent calculation.</p>
+<p><strong>FMB’s experimental <code>--native</code> mode only accepts a narrow pattern of integer calculations.</strong> It generates machine instructions directly for these operations. It rejects ordinary programs outside this pattern. These numbers describe this test on one shared Linux x86-64 host.</p>
+<p>We used default compiler optimization settings. Java uses the JDK compiler module. Direct and FMB trials ran separately, so system load can affect the results.</p><div class="links"><a href="/FMB-20k-tests.zip" download>Five programs and timer</a><a href="/speed101.txt" download>Raw timings</a><a href="/fmb-fixmybug_1.0.1_amd64.deb" download>Experimental 1.0.1 (.deb)</a><a href="https://github.com/irfanahmed0019/fix-my-bug/pull/2">Review source</a></div>
+<details><summary>Run the comparison on Linux</summary><p>Use a separate Debian 13 amd64 environment. The experimental package replaces FMB 0.9.0. Install Python 3, GCC, G++, Rust and a full JDK. Save both downloads in the same empty folder. From that folder run</p>
+<pre>sudo apt install ./fmb-fixmybug_1.0.1_amd64.deb
+unzip FMB-20k-tests.zip
+python3 race.py /usr/bin/fmb</pre></details></section><section class="block" id="benchmarks"><div class="race"><aside><div class="label">FMB 0.9.0 · 900,000 ITERATIONS</div><h2>What changes on a repeat run?</h2>
+<p id="answer"></p>
+<div class="toggle"><button id="normal">Normal</button><button id="fast_miss">First fast run</button><button id="fast_hit">Repeat</button></div>
+<div id="jump"></div>
+<small>900,000 iterations · Median of 7 runs</small>
+</aside><div id="chart" aria-live="polite"></div></div>
+<details><summary>How we tested</summary>
+<p>Each program starts at 17 and repeats <code>value = (value * 31 + i) % 100003</code> with the same loop bounds. We verified stdout and a successful exit for every run. We measured seven trials per mode, alternating the order of the direct and FMB groups. The C test ran in a separate session on the same host. Bars use a separate scale for each language.</p>
+<p>Times include startup, compilation where applicable, and execution. Each trial uses a fresh temporary directory. C uses FMB’s native backend with default guards versus GCC at its default optimization level. For the other languages FMB calls the same underlying tools and adds checks and startup work. Python runs directly. Java uses the JDK compiler module followed by a fresh JVM. FMB limits JIT compilation in the compiler JVM to reduce startup cost. Each first fast run follows a source rewrite. Each repeat reuses the successful checks or build. For context, we also timed each previously built program on its own. Python runs the same script in both direct tests.</p>
+<p>Linux x86-64 · Intel Xeon Platinum 8573C · FMB 0.9.0 · GCC/G++ 14.2 · CPython 3.12.16 · rustc 1.85.1 · OpenJDK 21.0.13.1. This single-file arithmetic test measures one machine and workload. It cannot predict performance on large projects.</p>
+<div class="links"><a download href="/bench_fast.py">Four-language test</a><a download href="/timings.json">Raw timings</a><a download href="/c_test.py">C test</a><a download href="/c-results.json">C timings</a></div><p>Run <code>python3 bench_fast.py</code> and <code>python3 c_test.py</code> in a fresh folder with FMB 0.9.0 and the toolchains on your PATH.</p>
+<div class="links"><a download href="/race.py">Previous 0.8.0 test</a><a download href="/results.json">0.8.0 results</a></div></details>
+</section>
+</main>
+<footer><a class="brand" href="/" aria-label="FMB home"><img src="/bug.svg" width="32" height="32" alt="">FMB</a><nav aria-label="Footer"><a href="/">Compiler</a><a href="/benchmarks/" aria-current="page">Benchmarks</a><a href="/studio/">Studio</a><a href="https://github.com/irfanahmed0019/fix-my-bug#readme">Docs</a></nav><a href="https://github.com/irfanahmed0019/fix-my-bug/issues">Report a bug</a></footer>
+<script src="/common.js"></script><script src="/bench.js"></script></body></html>

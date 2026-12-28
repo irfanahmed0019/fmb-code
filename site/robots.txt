@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://fixmybug.pages.dev/sitemap.xml

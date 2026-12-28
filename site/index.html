@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<title>FixMyBug (FMB) | C compiler and coding tools for five languages</title>
+<meta name="description" content="Learn C with FixMyBug, a Rust-built teaching compiler. Run Python, Rust, Java and C++ files, read clear diagnostics and try suggested corrections.">
+<meta name="theme-color" content="#09091b">
+<meta property="og:site_name" content="FixMyBug">
+<meta property="og:type" content="website">
+<meta property="og:title" content="FixMyBug (FMB) | C compiler and coding tools for five languages">
+<meta property="og:description" content="Learn C with FixMyBug, a Rust-built teaching compiler. Run Python, Rust, Java and C++ files, read clear diagnostics and try suggested corrections.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="FixMyBug (FMB) | C compiler and coding tools for five languages">
+<meta name="twitter:description" content="Learn C with FixMyBug, a Rust-built teaching compiler. Run Python, Rust, Java and C++ files, read clear diagnostics and try suggested corrections.">
+<meta name="twitter:image" content="https://fixmybug.pages.dev/dusk.png">
+<link rel="canonical" href="https://fixmybug.pages.dev/">
+<meta property="og:url" content="https://fixmybug.pages.dev/">
+<meta property="og:image" content="https://fixmybug.pages.dev/dusk.png">
+<meta property="og:image:alt" content="The FixMyBug night sky above a forest and a lookout tower">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "FixMyBug (FMB) | C compiler and coding tools for five languages", "description": "Learn C with FixMyBug, a Rust-built teaching compiler. Run Python, Rust, Java and C++ files, read clear diagnostics and try suggested corrections.", "isPartOf": {"@type": "WebSite", "name": "FixMyBug", "alternateName": "FMB", "url": "https://fixmybug.pages.dev/"}, "about": {"@type": "SoftwareSourceCode", "name": "FixMyBug", "description": "Learn C with FixMyBug, a Rust-built teaching compiler. Run Python, Rust, Java and C++ files, read clear diagnostics and try suggested corrections.", "codeRepository": "https://github.com/irfanahmed0019/fix-my-bug", "programmingLanguage": "Rust"}, "url": "https://fixmybug.pages.dev/"}</script>
+<link rel="icon" href="/bug.svg"><link rel="preload" href="/700Bold.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/pages.css">
+<meta name="google-site-verification" content="jMlrTExbAT5Iib9yZXFuAc7n3infdejbT6Ogcu7XX2Y" />
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "name": "FixMyBug", "alternateName": "FMB", "url": "https://fixmybug.pages.dev/", "logo": "https://fixmybug.pages.dev/bug.svg", "sameAs": ["https://github.com/irfanahmed0019/fix-my-bug"]}, {"@type": "SoftwareApplication", "name": "FMB CLI", "alternateName": ["FixMyBug CLI", "fmbc"], "applicationCategory": "DeveloperApplication", "operatingSystem": "Linux x86-64 (Debian package)", "softwareVersion": "0.9.0", "isAccessibleForFree": true, "downloadUrl": "https://fixmybug.pages.dev/fmb-fixmybug_0.9.0_amd64.deb", "codeRepository": "https://github.com/irfanahmed0019/fix-my-bug", "url": "https://fixmybug.pages.dev/"}]}</script>
+</head><body id="top" class="home">
+<a href="#main" class="skip">Skip to content</a>
+<div class="sky" aria-hidden="true"><div class="stars"></div><i class="comet west"></i><i class="comet north"></i><i class="comet east"></i><i class="comet high"></i></div>
+
+<header><a class="brand" href="/" aria-label="FMB home"><img src="/bug.svg" width="32" height="32" alt="">FMB</a><nav aria-label="Main"><a href="/" aria-current="page">Compiler</a><a href="/benchmarks/">Benchmarks</a><a href="/studio/">Studio</a><a href="https://github.com/irfanahmed0019/fix-my-bug#readme">Docs</a></nav><a class="github" href="https://github.com/irfanahmed0019/fix-my-bug"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.4c-3.3.7-4-1.4-4-1.4-.6-1.4-1.4-1.8-1.4-1.8-1.1-.8.1-.8.1-.8 1.2.1 1.8 1.3 1.8 1.3 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-6a4.7 4.7 0 0 1 1.3-3.2 4.4 4.4 0 0 1 .1-3.2s1-.3 3.3 1.2a11.8 11.8 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2a4.4 4.4 0 0 1 .1 3.2 4.7 4.7 0 0 1 1.3 3.3c0 4.6-2.8 5.6-5.5 5.9.5.4.9 1.1.9 2.2v3.5c0 .3.2.7.8.6A12 12 0 0 0 12 .5"/></svg>GitHub</a></header>
+<main id="main"><section class="intro">
+<div class="tag"><span>✦</span> FMB CLI v0.9.0</div>
+<h1>FixMy<span>Bug</span></h1>
+<p>Run code in five languages. Understand what went<br class="wide"> wrong and see how to fix it.</p>
+<div class="actions"><a class="primary" href="#install"><svg viewBox="0 0 24 24"><path d="m4 5 7 7-7 7m9 0h8"/></svg>Get started</a><a href="/benchmarks/"><svg viewBox="0 0 24 24"><path d="M4 20v-6m7 6V4m7 16V9"/></svg>Benchmarks</a></div>
+</section>
+<section id="demo" aria-label="Interactive diagnostic preview">
+<div class="terminal"><div class="titlebar"><div class="dots"><i></i><i></i><i></i></div><span>Terminal preview</span><button class="copy" aria-label="Copy example command" data-copy="command">Copy</button></div>
+<div id="tabs"></div>
+<div class="screen" aria-live="polite"><div><strong>$</strong> <span id="command"></span></div>
+<div id="diagnostic"></div></div>
+<div class="bottom"><span>Example diagnostic</span><button id="fix">Apply suggestion</button></div></div>
+</section>
+<section class="teaser watch" id="studio">
+<div class="copyblock"><div class="label">FMB STUDIO</div><h2>Catch the typo<br>where you type.</h2>
+<p>Open a folder, check a line and try a fix without leaving your editor.</p><a class="pill" href="/studio/">Explore Studio</a></div>
+<a href="/studio/#workbench" class="mini" aria-label="Open the Studio demo"><div class="minihead"><span class="cfile">C</span> demo.c <span class="hint">Studio preview</span></div><pre><em>int</em> total = <b>24</b> + <b>26</b>;
+printf(<span>"%d"</span>, <mark>totla</mark>);</pre><div class="popup">Did you mean <code>total</code>? <span>Apply fix</span></div></a></section>
+<section class="benchlink watch" id="benchmarks"><div class="label">FMB v1.0.1 · EXPERIMENTAL</div><h2>How fast is a fresh build?</h2>
+<p>See what happens when five tools take on the same 20,000-line arithmetic exercise. Download the programs and time them yourself.</p>
+<a class="pill" href="/benchmarks/">Compare all five languages</a></section><section class="block" id="install"><div class="label">QUICK START</div><h2>Try FMB on Linux.</h2>
+<p>Choose the Debian 13 package for amd64 or download the source and examples. Run only code you trust.</p>
+<div class="links"><a download href="fmb-fixmybug_0.9.0_amd64.deb">Download v0.9.0 (.deb)</a><a download href="FMB-v0.9.0.zip">Source and binaries (.zip)</a></div>
+<div class="snippet"><div class="prompt">$ bash</div><button class="copy" data-copy="setup">Copy</button><pre id="setup">cd ~/Downloads
+sudo apt install ./fmb-fixmybug_0.9.0_amd64.deb
+fmb --doctor
+fmbc /usr/share/doc/fmb-fixmybug/examples/demo.c</pre></div>
+<p>The last line should read <code>6! = 720</code>. For a trusted single-file Python, Rust, Java or C++ exercise, run <code>fmb --fast</code> followed by the filename twice to reuse the build or checks. For external dependencies or extra safety checks, omit <code>--fast</code>.</p>
+<p>FMB compiles a teaching subset of C. For Python, Rust, Java or C++, install Python 3.10+, rustc, a JDK or G++ respectively. Use <code>fmb --doctor</code> to check your tools.</p>
+<a class="doc" href="https://github.com/irfanahmed0019/fix-my-bug#build-from-source">Read the installation guide</a></section>
+</main>
+<footer><a class="brand" href="/" aria-label="FMB home"><img src="/bug.svg" width="32" height="32" alt="">FMB</a><nav aria-label="Footer"><a href="/" aria-current="page">Compiler</a><a href="/benchmarks/">Benchmarks</a><a href="/studio/">Studio</a><a href="https://github.com/irfanahmed0019/fix-my-bug#readme">Docs</a></nav><a href="https://github.com/irfanahmed0019/fix-my-bug/issues">Report a bug</a></footer>
+<script src="/common.js"></script><script src="/app.js"></script></body></html>

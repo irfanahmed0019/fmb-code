@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<title>FMB Studio by FixMyBug | Code editor for five languages</title>
+<meta name="description" content="FMB Studio by FixMyBug: a local code editor for C, Python, Rust, Java and C++ with file tabs, diagnostics and suggested fixes. Free preview for Linux and WSL.">
+<meta name="theme-color" content="#09091b">
+<meta property="og:site_name" content="FixMyBug">
+<meta property="og:type" content="website">
+<meta property="og:title" content="FMB Studio by FixMyBug | Code editor for five languages">
+<meta property="og:description" content="FMB Studio by FixMyBug: a local code editor for C, Python, Rust, Java and C++ with file tabs, diagnostics and suggested fixes. Free preview for Linux and WSL.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="FMB Studio by FixMyBug | Code editor for five languages">
+<meta name="twitter:description" content="FMB Studio by FixMyBug: a local code editor for C, Python, Rust, Java and C++ with file tabs, diagnostics and suggested fixes. Free preview for Linux and WSL.">
+<meta name="twitter:image" content="https://fixmybug.pages.dev/dusk.png">
+<link rel="canonical" href="https://fixmybug.pages.dev/studio/">
+<meta property="og:url" content="https://fixmybug.pages.dev/studio/">
+<meta property="og:image" content="https://fixmybug.pages.dev/dusk.png">
+<meta property="og:image:alt" content="The FixMyBug night sky above a forest and a lookout tower">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "FMB Studio by FixMyBug | Code editor for five languages", "description": "FMB Studio by FixMyBug: a local code editor for C, Python, Rust, Java and C++ with file tabs, diagnostics and suggested fixes. Free preview for Linux and WSL.", "isPartOf": {"@type": "WebSite", "name": "FixMyBug", "alternateName": "FMB", "url": "https://fixmybug.pages.dev/"}, "about": {"@type": "SoftwareApplication", "name": "FMB Studio", "description": "Try a typo correction in FMB Studio. Download the local code editor for Linux and Windows with WSL, with file tabs, syntax highlighting and built-in diagnostics.", "operatingSystem": "Windows with WSL, Linux", "applicationCategory": "DeveloperApplication", "softwareVersion": "0.5.0", "downloadUrl": "https://fixmybug.pages.dev/FMB-Studio-Windows-Preview-0.5.0.zip"}, "url": "https://fixmybug.pages.dev/studio/"}</script>
+<link rel="icon" href="/bug.svg"><link rel="preload" href="/700Bold.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/pages.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "name": "FixMyBug", "alternateName": "FMB", "url": "https://fixmybug.pages.dev/", "logo": "https://fixmybug.pages.dev/bug.svg", "sameAs": ["https://github.com/irfanahmed0019/fix-my-bug"]}, {"@type": "SoftwareApplication", "name": "FMB Studio", "alternateName": "FixMyBug Studio", "applicationCategory": "DeveloperApplication", "operatingSystem": "Windows with WSL, Linux", "softwareVersion": "0.5.0", "isAccessibleForFree": true, "downloadUrl": "https://fixmybug.pages.dev/FMB-Studio-Windows-Preview-0.5.0.zip", "url": "https://fixmybug.pages.dev/studio/"}]}</script>
+</head><body id="top" class="studio">
+<a href="#main" class="skip">Skip to content</a>
+<div class="sky" aria-hidden="true"><div class="stars"></div><i class="comet west"></i><i class="comet north"></i><i class="comet east"></i><i class="comet high"></i></div>
+
+<header><a class="brand" href="/" aria-label="FMB home"><img src="/bug.svg" width="32" height="32" alt="">FMB</a><nav aria-label="Main"><a href="/">Compiler</a><a href="/benchmarks/">Benchmarks</a><a href="/studio/" aria-current="page">Studio</a><a href="https://github.com/irfanahmed0019/fix-my-bug#readme">Docs</a></nav><a class="github" href="https://github.com/irfanahmed0019/fix-my-bug"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.4c-3.3.7-4-1.4-4-1.4-.6-1.4-1.4-1.8-1.4-1.8-1.1-.8.1-.8.1-.8 1.2.1 1.8 1.3 1.8 1.3 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-6a4.7 4.7 0 0 1 1.3-3.2 4.4 4.4 0 0 1 .1-3.2s1-.3 3.3 1.2a11.8 11.8 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2a4.4 4.4 0 0 1 .1 3.2 4.7 4.7 0 0 1 1.3 3.3c0 4.6-2.8 5.6-5.5 5.9.5.4.9 1.1.9 2.2v3.5c0 .3.2.7.8.6A12 12 0 0 0 12 .5"/></svg>GitHub</a></header>
+<main id="main"><section class="intro">
+<div class="tag"><span>✦</span> Editor preview 0.5.0</div>
+<h1>FMB <span>Studio</span></h1>
+<p>Write, check and run code in one window.<br class="wide"> See the mistake right beside the line that caused it.</p>
+<div class="actions"><a class="primary" href="/FMB-Studio-Windows-Preview-0.5.0.zip" download><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>Download Studio</a><a href="#setup">Setup guide</a></div>
+</section>
+<section id="workbench" aria-label="Interactive Studio example">
+<div class="desk">
+<div class="toolbar">
+<div class="appname"><span class="promptIcon">&gt;_</span> FMB Studio</div>
+<span class="tiny">Interactive preview</span>
+<div class="tools"><button id="reset">Reset</button><button id="check">✓ Check</button><button id="run"><svg viewBox="0 0 16 16"><path d="M3 1L14 8 3 15Z"/></svg>Run</button></div>
+</div>
+<div class="workspace">
+<div class="tree"><span class="eyebrow">Explorer</span><div class="folder"><svg viewBox="0 0 20 18"><path d="M1 4Q1 2 3 2H8L10 5H17Q19 5 19 7V14Q19 16 17 16H3Q1 16 1 14Z" fill="none" stroke="currentColor" stroke-width="1.5"/></svg> Practice</div>
+<div id="files" role="group" aria-label="Choose a sample file"></div></div>
+<div class="pane">
+<div class="tabline"><span id="filename">demo.c</span><button id="save">Save file</button></div>
+<div class="editor"><div id="numbers" aria-hidden="true"></div><div class="textlayer"><pre id="highlight" aria-hidden="true"></pre><textarea spellcheck="false" autocorrect="off" autocapitalize="off" wrap="off" maxlength="2000" id="source" aria-label="Edit the sample. Change the numbers or correct the misspelling."></textarea></div></div>
+<div class="panel"><div class="panelbar"><span id="paneltitle">Problems</span><span id="line"></span></div><div class="report"><div id="result" role="status"></div><button id="apply">Apply fix</button></div></div>
+</div>
+</div>
+<div class="status"><span id="language">C</span><span>UTF-8</span><span id="position"></span></div>
+</div>
+<p class="caption">Try <strong>Apply fix</strong>, then <strong>Run</strong>. This browser demo handles just the sample and edits to its numbers. Download Studio to run your own programs.</p>
+</section>
+<section class="block instructions watch" id="setup">
+<div class="label">INSTALL STUDIO</div><h2>Run Studio locally.</h2>
+<p>Studio 0.5.0 opens in your browser and runs the bundled FMB 0.9.0 engine on your machine. Only run code you trust.</p>
+<div class="toggle" role="group" aria-label="Setup instructions"><button id="linux" aria-pressed="true">Linux</button><button id="windows" aria-pressed="false">Windows + WSL</button></div>
+<div id="linuxText">
+<p>On Debian 13 x86-64, <a href="/FMB-Studio-Windows-Preview-0.5.0.zip" download>download the Studio ZIP</a>. The same archive works on both platforms. In the download folder, run</p>
+<div class="snippet"><div class="prompt">$ bash</div><button class="copy" data-copy="linuxCmd">Copy</button><pre id="linuxCmd">sudo apt install unzip python3 build-essential binutils
+unzip FMB-Studio-Windows-Preview-0.5.0.zip
+cd windows-studio
+chmod +x engine/fmb
+python3 studio.py</pre></div>
+</div>
+<div id="windowsText" hidden>
+<p>On 64-bit Windows 10 or 11, install <a href="https://www.python.org/downloads/windows/">Python 3.10 or newer</a>. Set up Debian 13 using <a href="https://learn.microsoft.com/windows/wsl/install">WSL</a>. In Administrator PowerShell, run</p>
+<div class="snippet"><div class="prompt">PowerShell</div><button class="copy" data-copy="wslCmd">Copy</button><pre id="wslCmd">wsl --install -d Debian</pre></div>
+<p>Restart if prompted. Open Debian, finish the first login and run <code>sudo apt update &amp;&amp; sudo apt install build-essential binutils python3</code>. Extract the <a href="/FMB-Studio-Windows-Preview-0.5.0.zip" download>Studio ZIP</a> on Windows, then double-click <code>Start-FMB-Studio.cmd</code>. This preview still needs testing on Windows with WSL.</p>
+</div>
+<p>Leave the terminal open. In Studio, choose <strong>Check toolchains</strong>. Add <code>rustc</code> for Rust and <code>default-jdk-headless</code> for Java in Debian as needed.</p>
+<details><summary>Can I open a whole project?</summary><p>In Chrome or Edge, choose File and then Open Folder. Grant access to the folder you want. You can browse folders and edit several files in tabs. Run and Check process one active file at a time.</p></details>
+<details><summary>Does Studio save my work?</summary><p>Save changes before closing the editor. With folder access, Studio writes to the chosen folder. In a scratch workspace, save a download of each file you want to keep.</p></details>
+<details><summary>Do I need an AI account?</summary><p>Editing and local checks work without an account. AI help is optional. Review any code you plan to share before sending it.</p></details>
+</section>
+</main>
+<footer><a class="brand" href="/" aria-label="FMB home"><img src="/bug.svg" width="32" height="32" alt="">FMB</a><nav aria-label="Footer"><a href="/">Compiler</a><a href="/benchmarks/">Benchmarks</a><a href="/studio/" aria-current="page">Studio</a><a href="https://github.com/irfanahmed0019/fix-my-bug#readme">Docs</a></nav><a href="https://github.com/irfanahmed0019/fix-my-bug/issues">Report a bug</a></footer>
+<script src="/common.js"></script><script src="/studio.js"></script></body></html>
