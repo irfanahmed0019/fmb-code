@@ -57,8 +57,8 @@ async () => {
    await stream.close();
  }
  await write(root,"outside-sentinel.txt","outside stays untouched");
- await write(fixture,"src/main.c",'#include <stdio.h>\\nint main(void){puts("SRC42");return 0;}\\n');
- await write(fixture,"app/main.c",'#include <stdio.h>\\nint main(void){puts("APP73");return 0;}\\n');
+ await write(fixture,"src/main.c",'#include <stdio.h>\\nint main(void){printf("SRC42");return 0;}\\n');
+ await write(fixture,"app/main.c",'#include <stdio.h>\\nint main(void){printf("APP73");return 0;}\\n');
  await write(fixture,"docs/guide.md","Project guide\\n");
  await write(fixture,"src/prog.py",'print("NESTED PYTHON")\\n');
  await fixture.getDirectoryHandle("empty",{create:true});
@@ -245,7 +245,7 @@ def main():
                 loc("#code").fill('print("SAVED NESTED 8")\n')
                 loc("#code").press("Control+s")
                 page.wait_for_function(
-                    """async () => {let d=await (await navigator.storage.getDirectory()).getDirectoryHandle("qa-project");d=await d.getDirectoryHandle("src");d=await d.getDirectoryHandle("deep");d=await d.getDirectoryHandle("nested");return (await (await (await d.getFileHandle("blank.py")).getFile()).text())==='print("SAVED NESTED 8")\\n'}""")
+                    """async () => {try{let d=await (await navigator.storage.getDirectory()).getDirectoryHandle("qa-project");d=await d.getDirectoryHandle("src");d=await d.getDirectoryHandle("deep");d=await d.getDirectoryHandle("nested");return (await (await (await d.getFileHandle("blank.py")).getFile()).text())==='print("SAVED NESTED 8")\\n'}catch(e){if(e.name==="NotReadableError") return false; throw e}}""", timeout=10000)
                 assert read("app/main.c").find("APP73")>=0
                 assert "SAVED NESTED 8" in run()["output"]
                 page.screenshot(path=str(args.screenshots/"workspace-native-nested.png"))
@@ -255,7 +255,7 @@ def main():
                 loc("#code").fill('int main(void){return 7;}\n')
                 click("#save")
                 page.wait_for_function(
-                    """async () => {const d=await (await navigator.storage.getDirectory()).getDirectoryHandle("qa-project");const a=await d.getDirectoryHandle("app");return (await (await (await a.getFileHandle("main.c")).getFile()).text())==='int main(void){return 7;}\\n'}""")
+                    """async () => {try{const d=await (await navigator.storage.getDirectory()).getDirectoryHandle("qa-project");const a=await d.getDirectoryHandle("app");return (await (await (await a.getFileHandle("main.c")).getFile()).text())==='int main(void){return 7;}\\n'}catch(e){if(e.name==="NotReadableError") return false; throw e}}""", timeout=10000)
                 assert "SRC42" in read("src/main.c")
                 for path in ["../outside-sentinel.txt","/absolute.txt","src/../../escape.txt","a\\b.txt"]:
                     assert page.evaluate("""path=>{try{FMBWorkspace.normalize(path);return false}catch(e){return true}}""",path),path
@@ -279,7 +279,7 @@ def main():
                 expect(loc("#workspace-status")).to_contain_text(re.compile("changed|modified|conflict|reload",re.I))
                 assert "EXTERNAL EDIT" in read("src/main.c")
                 # Restore fixture externally, then close/reopen stale buffer before subsequent tests.
-                page.evaluate("""async()=>{let d=await (await navigator.storage.getDirectory()).getDirectoryHandle("qa-project");d=await d.getDirectoryHandle("src");let f=await d.getFileHandle("main.c");let w=await f.createWritable();await w.write(\'#include <stdio.h>\\nint main(void){puts("SRC42");return 0;}\\n\');await w.close()}""")
+                page.evaluate("""async()=>{let d=await (await navigator.storage.getDirectory()).getDirectoryHandle("qa-project");d=await d.getDirectoryHandle("src");let f=await d.getFileHandle("main.c");let w=await f.createWritable();await w.write(\'#include <stdio.h>\\nint main(void){printf("SRC42");return 0;}\\n\');await w.close()}""")
             check("Save isolation, reject path traversal/mixed separators, no overwrite on New",save_isolation_and_path_validation)
             def reload_and_reconnect():
                 page.reload()
@@ -308,7 +308,7 @@ def main():
                 assert read("src/deep/nested/blank.py") is None
                 loc("#code").press("Control+s")
                 page.wait_for_function(
-                    """async () => {let d=await (await navigator.storage.getDirectory()).getDirectoryHandle("qa-project");for(const n of ["src","deep","nested"]) d=await d.getDirectoryHandle(n);return (await (await (await d.getFileHandle("renamed.py")).getFile()).text())==='print("RENAMED DIRTY")\\n'}""")
+                    """async () => {try{let d=await (await navigator.storage.getDirectory()).getDirectoryHandle("qa-project");for(const n of ["src","deep","nested"]) d=await d.getDirectoryHandle(n);return (await (await (await d.getFileHandle("renamed.py")).getFile()).text())==='print("RENAMED DIRTY")\\n'}catch(e){if(e.name==="NotReadableError") return false; throw e}}""", timeout=10000)
                 loc("#code").fill('print("UNSAVED DELETE")\n')
                 before=len(dialogs)
                 decisions.append(False)
