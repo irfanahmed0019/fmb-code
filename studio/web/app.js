@@ -88,7 +88,7 @@ if (document.querySelectorAll && document.createTextNode) {
     $('file-list').replaceChildren();$('tabs').replaceChildren();rowByPath.clear();
     const allEntries=entries(), groups=new Map(), openFiles=new Map(files.map(f=>[f.path,f]));
     for(const entry of allEntries){const parent=parentPath(entry.path);if(!groups.has(parent))groups.set(parent,[]);groups.get(parent).push(entry);}
-    const compare=(a,b)=>(a.kind==='directory'?0:1)-(b.kind==='directory'?0:1)||a.name.localeCompare(b.name,undefined,{numeric:true,sensitivity:'base'});
+    const compare=(a,b)=>(a.kind==='directory'?0:1)-(b.kind==='directory'?0:1)||(scratch()?0:a.name.localeCompare(b.name,undefined,{numeric:true,sensitivity:'base'}));
     function tree(parent,depth){for(const e of (groups.get(parent)||[]).sort(compare)){
       const row=document.createElement('button');row.type='button';row.title=e.path;row.dataset.path=e.path;row.style.setProperty?.('--depth',String(depth));row.disabled=running||workspaceBusy;rowByPath.set(e.path,row);
       if(e.kind==='directory'){
